@@ -1,14 +1,15 @@
 {
-	"required": true,
-	"package": "dev.pswg.mixin",
-	"compatibilityLevel": "JAVA_21",
-	"mixins": [
-		"attributes.PlayerEntityMixin",
-		"events.InventoryMixin",
-		"leftuse.LivingEntityMixin",
-		"recoil.LivingEntityMixin"
-	],
-	"injectors": {
-		"defaultRequire": 1
+  "required": true,
+  "package": "dev.pswg.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "accesors.AnimalMakeLoveAccessor",
+    "attributes.PlayerEntityMixin",
+    "events.InventoryMixin",
+    "leftuse.LivingEntityMixin",
+    "recoil.LivingEntityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
 	}
 }
