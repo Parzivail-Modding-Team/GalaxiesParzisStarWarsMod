@@ -18,12 +18,12 @@ import dev.pswg.util.gen.GadgetsItemTag;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.phys.Vec3;
 
 public class GadgetsItems
@@ -87,19 +87,24 @@ public class GadgetsItems
 	/// GRENADE
 	@GadgetsItemTag(itemTags = DataGenGadgetsItemTag.GRENADE)
 	@DataGenItem(langOverride = "CLS-A Thermal Detonator", itemGroup = DataGenItemGroup.DEMOLITIONS_GADGETS, model = DatagenItemModel.NONE)
-	public static final ThermalDetonatorItem THERMAL_DETONATOR_ITEM = Registrar.item(Gadgets.id("thermal_detonator"), ThermalDetonatorItem::new, new Item.Properties());
+	public static final ThermalDetonatorItem THERMAL_DETONATOR_ITEM = Registrar.item(Gadgets.id("thermal_detonator"), ThermalDetonatorItem::new,
+			new Item.Properties().dispensed(DispenseBehaviorIds.DEFAULT_PROJECTILE));
 	@GadgetsItemTag(itemTags = DataGenGadgetsItemTag.GRENADE)
 	@DataGenItem(langOverride = "C-25 Fragmentation Grenade", itemGroup = DataGenItemGroup.DEMOLITIONS_GADGETS, model = DatagenItemModel.NONE)
-	public static final FragmentationGrenadeItem FRAGMENTATION_GRENADE_ITEM = Registrar.item(Gadgets.id("fragmentation_grenade"), FragmentationGrenadeItem::new, new Item.Properties());
+	public static final FragmentationGrenadeItem FRAGMENTATION_GRENADE_ITEM = Registrar.item(Gadgets.id("fragmentation_grenade"), FragmentationGrenadeItem::new,
+			new Item.Properties().dispensed(DispenseBehaviorIds.DEFAULT_PROJECTILE));
 	@GadgetsItemTag(itemTags = DataGenGadgetsItemTag.GRENADE)
 	@DataGenItem(wiz = true, langOverride = "FEX-M3 Nerve Gas Grenade", itemGroup = DataGenItemGroup.DEMOLITIONS_GADGETS, model = DatagenItemModel.NONE)
-	public static final NerveGasGrenadeItem NERVE_GAS_GRENADE_ITEM = Registrar.item(Gadgets.id("nerve_gas_grenade"), NerveGasGrenadeItem::new, new Item.Properties());
+	public static final NerveGasGrenadeItem NERVE_GAS_GRENADE_ITEM = Registrar.item(Gadgets.id("nerve_gas_grenade"), NerveGasGrenadeItem::new,
+			new Item.Properties().dispensed(DispenseBehaviorIds.DEFAULT_PROJECTILE));
 	@GadgetsItemTag(itemTags = DataGenGadgetsItemTag.GRENADE)
 	@DataGenItem(wiz = true, langOverride = "NACHT-5 Smoke Grenade", itemGroup = DataGenItemGroup.DEMOLITIONS_GADGETS, model = DatagenItemModel.NONE)
-	public static final SmokeSignalGrenadeItem SMOKE_SIGNAL_GRENADE_ITEM = Registrar.item(Gadgets.id("smoke_signal_grenade"), SmokeSignalGrenadeItem::new, new Item.Properties());
+	public static final SmokeSignalGrenadeItem SMOKE_SIGNAL_GRENADE_ITEM = Registrar.item(Gadgets.id("smoke_signal_grenade"), SmokeSignalGrenadeItem::new,
+			new Item.Properties().dispensed(DispenseBehaviorIds.DEFAULT_PROJECTILE));
 	@GadgetsItemTag(itemTags = DataGenGadgetsItemTag.GRENADE)
 	@DataGenItem(wiz = true, langOverride = "DTA-9 Impact Grenade", itemGroup = DataGenItemGroup.DEMOLITIONS_GADGETS, model = DatagenItemModel.NONE)
-	public static final ImpactGrenadeItem IMPACT_GRENADE_ITEM = Registrar.item(Gadgets.id("impact_grenade"), ImpactGrenadeItem::new, new Item.Properties());
+	public static final ImpactGrenadeItem IMPACT_GRENADE_ITEM = Registrar.item(Gadgets.id("impact_grenade"), ImpactGrenadeItem::new,
+			new Item.Properties().dispensed(DispenseBehaviorIds.DEFAULT_PROJECTILE));
 	@GadgetsItemTag(itemTags = DataGenGadgetsItemTag.GRENADE)
 	@DataGenItem(wiz = true, langOverride = "D-24 Inferno Grenade", itemGroup = DataGenItemGroup.DEMOLITIONS_GADGETS, model = DatagenItemModel.NONE)
 	public static final InfernoGrenadeItem INFERNO_GRENADE_ITEM = Registrar.item(Gadgets.id("inferno_grenade"), InfernoGrenadeItem::new, new Item.Properties());
@@ -140,11 +145,5 @@ public class GadgetsItems
 	{
 		Tags.register();
 		Components.register();
-
-		DispenserBlock.registerProjectileBehavior(GadgetsItems.THERMAL_DETONATOR_ITEM);
-		DispenserBlock.registerProjectileBehavior(GadgetsItems.FRAGMENTATION_GRENADE_ITEM);
-		DispenserBlock.registerProjectileBehavior(GadgetsItems.NERVE_GAS_GRENADE_ITEM);
-		DispenserBlock.registerProjectileBehavior(GadgetsItems.SMOKE_SIGNAL_GRENADE_ITEM);
-		DispenserBlock.registerProjectileBehavior(GadgetsItems.IMPACT_GRENADE_ITEM);
 	}
 }

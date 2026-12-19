@@ -18,10 +18,11 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.entity.EntityRenderers;
-import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
+import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -47,15 +48,19 @@ public class BlastersClient implements GalaxiesClientAddon
 	@Override
 	public void onGalaxiesClientReady()
 	{
-		EntityRenderers.register(Blasters.BLASTER_BOLT_ENTITY, BlasterBoltEntityRenderer::new);
+		EntityRenderers.register(
+				BuiltInClientRegistries.ENTITY_RENDERER,
+				Blasters.BLASTER_BOLT_ENTITY,
+				BlasterBoltEntityRenderer::new
+		);
 
 		BLASTER_HUD_REGISTRY.register(Blasters.DEFAULT_HUD, new DefaultBlasterHudRenderer());
 		HudRenderEvents.CROSSHAIR.register(BlastersClient::renderCrosshair);
 
-		HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, Blasters.id("crosshair"), (context, tickCounter) -> {
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, Blasters.id("crosshair"), context -> {
 			var matrix = context.pose();
 			matrix.pushMatrix();
-			HudRenderEvents.CROSSHAIR.invoker().render(context, tickCounter);
+			HudRenderEvents.CROSSHAIR.invoker().render(context, context.deltaTracker());
 			matrix.popMatrix();
 		});
 
@@ -64,7 +69,11 @@ public class BlastersClient implements GalaxiesClientAddon
 		// Add the name of the blaster in the tool tip, with a fallback
 		ItemTooltipHelper.registerTooltip(Blasters.BLASTER_ITEM, BlastersClient::getTooltip);
 
-		ConditionalItemModelProperties.ID_MAPPER.put(Blasters.id("has_attachment"), HasAttachmentProperty.CODEC);
+		Registry.register(
+				BuiltInClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE,
+				Blasters.id("has_attachment"),
+				HasAttachmentProperty.CODEC
+		);
 
 		// TODO: I think we can use this to generate config UIs
 		//

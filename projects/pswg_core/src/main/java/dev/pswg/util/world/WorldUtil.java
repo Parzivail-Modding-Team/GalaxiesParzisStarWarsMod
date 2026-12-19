@@ -38,7 +38,7 @@ public class WorldUtil
 		skyAngle += (upperBoundAngle - skyAngle) * 0.2F;
 		skyLight = Math.round(skyLight * Mth.cos(skyAngle));
 
-		return Mth.clamp(skyLight, 0, 15);
+		return Math.clamp(skyLight, 0, 15);
 	}
 
 	public static void destroyDoubleBlockFromBottom(Level world, BlockPos pos, BlockState state, Player player)

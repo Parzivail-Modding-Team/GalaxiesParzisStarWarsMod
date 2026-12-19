@@ -1,13 +1,13 @@
 package dev.pswg.rendering;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 /**
  * Represents a texture that can be drawn onto the screen.
  */
-public record BlittableTexture(Identifier identifier, RenderPipeline renderPipeline, int width, int height)
+public record BlittableTexture(Identifier identifier, GuiPipeline renderPipeline, int width, int height)
 {
 	/**
 	 * A region of the {@link BlittableTexture} that has a pre-defined

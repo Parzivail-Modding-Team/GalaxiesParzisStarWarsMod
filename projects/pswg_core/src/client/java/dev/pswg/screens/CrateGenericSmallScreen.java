@@ -3,8 +3,8 @@ package dev.pswg.screens;
 import dev.pswg.Galaxies;
 import dev.pswg.blockEntity.screenHandler.CrateGenericSmallScreenHandler;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -28,11 +28,11 @@ public class CrateGenericSmallScreen extends AbstractContainerScreen<CrateGeneri
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta)
+	public void extractBackground(GuiGraphicsExtractor context)
 	{
-		super.extractBackground(context, mouseX, mouseY, delta);
+		super.extractBackground(context);
 		var i = (this.width - this.imageWidth) / 2;
 		var j = (this.height - this.imageHeight) / 2;
-		context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, i, j, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+		context.blit(GuiPipeline.TEXTURED, TEXTURE, i, j, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 	}
 }

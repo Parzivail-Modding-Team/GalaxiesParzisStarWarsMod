@@ -29,8 +29,8 @@ public class InfernoScorchParticle extends DecalParticle
 		this.friction = 1;
 		this.quadSize = 1 / 4f;
 		this.setAlpha(1F);
-		var a = Mth.lerp(Mth.clamp((this.age / (float)this.lifetime) * 2f, 0, 1), heat, 1.0f);
-		this.setColor(Mth.clamp(getRed(a), 0, 1), Mth.clamp(getGreen(a), 0, 1), Mth.clamp(getBlue(a), 0, 1));
+		var a = Mth.lerp(Math.clamp((this.age / (float)this.lifetime) * 2f, 0, 1), heat, 1.0f);
+		this.setColor(Math.clamp(getRed(a), 0, 1), Math.clamp(getGreen(a), 0, 1), Math.clamp(getBlue(a), 0, 1));
 		this.lifetime = this.random.nextIntBetweenInclusive(100, 200);
 		this.hasPhysics = false;
 		this.xd = vX;
@@ -53,7 +53,7 @@ public class InfernoScorchParticle extends DecalParticle
 	public int getLightCoords(float tint)
 	{
 		float f = ((float)this.age + tint) / (float)this.lifetime;
-		f = Mth.clamp(f, 0.0F, 1.0F);
+		f = Math.clamp(f, 0.0F, 1.0F);
 		int i = super.getLightCoords(tint);
 		int j = i & 255;
 		int k = i >> 16 & 255;
@@ -96,9 +96,9 @@ public class InfernoScorchParticle extends DecalParticle
 				this.setAlpha(1 - (this.age - halfAge) / halfAge);
 
 			this.setSprite(this._spriteProvider.get(this.variant, NUM_VARIANTS));
-			var a = Mth.lerp(Mth.clamp((this.age / (float)this.lifetime) * 2f, 0, 1), heat, 1.0f);
+			var a = Mth.lerp(Math.clamp((this.age / (float)this.lifetime) * 2f, 0, 1), heat, 1.0f);
 			// this.setColor(MathHelper.clamp(Ease.outCubic(10 * a), 0, 1), MathHelper.clamp(5 * a, 0, 1), MathHelper.clamp(Ease.inCubic(4 * a), 0, 1));
-			this.setColor(Mth.clamp(getRed(a), 0, 1), Mth.clamp(getGreen(a), 0, 1), Mth.clamp(getBlue(a), 0, 1));
+			this.setColor(Math.clamp(getRed(a), 0, 1), Math.clamp(getGreen(a), 0, 1), Math.clamp(getBlue(a), 0, 1));
 		}
 	}
 

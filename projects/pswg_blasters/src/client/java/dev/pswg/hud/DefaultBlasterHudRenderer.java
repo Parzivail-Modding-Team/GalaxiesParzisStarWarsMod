@@ -8,7 +8,7 @@ import dev.pswg.rendering.ItemHudRenderer;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -27,7 +27,7 @@ public class DefaultBlasterHudRenderer implements ItemHudRenderer
 
 	private static final BlittableTexture HUD_ELEMENTS = new BlittableTexture(
 			Blasters.id("textures/gui/hud_elements.png"),
-			RenderPipelines.GUI_TEXTURED,
+			GuiPipeline.TEXTURED,
 			256, 256
 	);
 

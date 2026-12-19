@@ -17,9 +17,27 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.NoiseColumn;
 
 public final class TerrainGenerator
 {
+	/** The terrain model starts at this world Y coordinate. */
+	public static final int WORLD_MIN_Y = -64;
+	/** The terrain model covers this many vertical blocks. */
+	public static final int WORLD_HEIGHT = 384;
+
+	private static final int BLOCKS_PER_CHUNK = 16;
+	private static final int BLOCKS_PER_NOISE_CELL_XZ = 4;
+	private static final int BLOCKS_PER_NOISE_CELL_Y = 8;
+	private static final int NOISE_CELLS_XZ = BLOCKS_PER_CHUNK / BLOCKS_PER_NOISE_CELL_XZ;
+	private static final int NOISE_POINTS_XZ = NOISE_CELLS_XZ + 1;
+	private static final int NOISE_CELLS_Y = WORLD_HEIGHT / BLOCKS_PER_NOISE_CELL_Y;
+	private static final int NOISE_POINTS_Y = NOISE_CELLS_Y + 1;
+	private static final int NOISE_MIN_Y = WORLD_MIN_Y / BLOCKS_PER_NOISE_CELL_Y;
+	private static final int BIOME_BLEND_RADIUS = 2;
+	private static final int BIOME_BLEND_DIAMETER = BIOME_BLEND_RADIUS * 2 + 1;
+	private static final int BIOME_BLEND_SAMPLE_COUNT = BIOME_BLEND_DIAMETER * BIOME_BLEND_DIAMETER;
+
 	private final BiomeGenerator biomes;
 	private final ChunkGenerator cg;
 	private final BlockState geology;
@@ -34,8 +52,8 @@ public final class TerrainGenerator
 	public void buildNoise(ChunkView chunk)
 	{
 		ChunkPos pos = chunk.getChunkPos();
-		double[][] noises = new double[25][49];
-		sampleNoises(noises, pos.x() << 2, pos.z() << 2);
+		double[][] noises = new double[NOISE_POINTS_XZ * NOISE_POINTS_XZ][NOISE_POINTS_Y];
+		sampleNoises(noises, pos.x() * NOISE_CELLS_XZ, pos.z() * NOISE_CELLS_XZ);
 
 		if (chunk instanceof MinecraftChunkView mc)
 		{
@@ -51,50 +69,42 @@ public final class TerrainGenerator
 	{
 		Heightmap floor = chunk.chunk().getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
 		Heightmap surface = chunk.chunk().getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
-		for (int nX = 0; nX < 4; nX++)
+		for (int nX = 0; nX < NOISE_CELLS_XZ; nX++)
 		{
-			for (int nZ = 0; nZ < 4; nZ++)
+			for (int nZ = 0; nZ < NOISE_CELLS_XZ; nZ++)
 			{
-				for (int nY = 47; nY >= 0; nY--)
+				for (int nY = NOISE_CELLS_Y - 1; nY >= 0; nY--)
 				{
-					LevelChunkSection section = chunk.chunk().getSections()[nY >> 1];
+					LevelChunkSection section = chunk.chunk().getSections()[nY * BLOCKS_PER_NOISE_CELL_Y / 16];
 
-					double x0y0z0 = noises[getNoiseIndex(nX, nZ)][nY];
-					double x1y0z0 = noises[getNoiseIndex(nX + 1, nZ)][nY];
-					double x0y0z1 = noises[getNoiseIndex(nX, nZ + 1)][nY];
-					double x1y0z1 = noises[getNoiseIndex(nX + 1, nZ + 1)][nY];
+					double[] densitiesX0Z0 = noises[getNoiseIndex(nX, nZ)];
+					double[] densitiesX1Z0 = noises[getNoiseIndex(nX + 1, nZ)];
+					double[] densitiesX0Z1 = noises[getNoiseIndex(nX, nZ + 1)];
+					double[] densitiesX1Z1 = noises[getNoiseIndex(nX + 1, nZ + 1)];
 
-					double x0y1z0 = noises[getNoiseIndex(nX, nZ)][nY + 1];
-					double x1y1z0 = noises[getNoiseIndex(nX + 1, nZ)][nY + 1];
-					double x0y1z1 = noises[getNoiseIndex(nX, nZ + 1)][nY + 1];
-					double x1y1z1 = noises[getNoiseIndex(nX + 1, nZ + 1)][nY + 1];
-
-					for (int pY = 0; pY < 8; pY++)
+					for (int pY = 0; pY < BLOCKS_PER_NOISE_CELL_Y; pY++)
 					{
-						double yP = pY / 8.0;
-						int rY = (nY * 8 + pY) - 64;
+						double yProgress = pY / (double)BLOCKS_PER_NOISE_CELL_Y;
+						int rY = (nY * BLOCKS_PER_NOISE_CELL_Y) + pY + WORLD_MIN_Y;
+						double x0z0 = lerpVertical(densitiesX0Z0, nY, yProgress);
+						double x1z0 = lerpVertical(densitiesX1Z0, nY, yProgress);
+						double x0z1 = lerpVertical(densitiesX0Z1, nY, yProgress);
+						double x1z1 = lerpVertical(densitiesX1Z1, nY, yProgress);
 
-						double x0z0 = Mth.lerp(yP, x0y0z0, x0y1z0);
-						double x1z0 = Mth.lerp(yP, x1y0z0, x1y1z0);
-						double x0z1 = Mth.lerp(yP, x0y0z1, x0y1z1);
-						double x1z1 = Mth.lerp(yP, x1y0z1, x1y1z1);
-
-						for (int pX = 0; pX < 4; pX++)
+						for (int pX = 0; pX < BLOCKS_PER_NOISE_CELL_XZ; pX++)
 						{
-							double xP = pX / 4.0;
-							int rX = nX * 4 + pX;
+							double xProgress = pX / (double)BLOCKS_PER_NOISE_CELL_XZ;
+							int rX = nX * BLOCKS_PER_NOISE_CELL_XZ + pX;
+							double z0 = Mth.lerp(xProgress, x0z0, x1z0);
+							double z1 = Mth.lerp(xProgress, x0z1, x1z1);
 
-							double z0 = Mth.lerp(xP, x0z0, x1z0);
-							double z1 = Mth.lerp(xP, x0z1, x1z1);
-
-							for (int pZ = 0; pZ < 4; pZ++)
+							for (int pZ = 0; pZ < BLOCKS_PER_NOISE_CELL_XZ; pZ++)
 							{
-								double zP = pZ / 4.0;
-								int rZ = nZ * 4 + pZ;
+								double zProgress = pZ / (double)BLOCKS_PER_NOISE_CELL_XZ;
+								int rZ = nZ * BLOCKS_PER_NOISE_CELL_XZ + pZ;
+								double density = Mth.lerp(zProgress, z0, z1);
 
-								double noise = Mth.lerp(zP, z0, z1);
-
-								BlockState state = noise > 0 ? geology : Blocks.AIR.defaultBlockState();
+								BlockState state = density > 0 ? geology : Blocks.AIR.defaultBlockState();
 
 								floor.update(rX, rY, rZ, state);
 								surface.update(rX, rY, rZ, state);
@@ -113,49 +123,41 @@ public final class TerrainGenerator
 	private void buildGenericChunk(ChunkView chunk, double[][] noises)
 	{
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-		for (int nX = 0; nX < 4; nX++)
+		for (int nX = 0; nX < NOISE_CELLS_XZ; nX++)
 		{
-			for (int nZ = 0; nZ < 4; nZ++)
+			for (int nZ = 0; nZ < NOISE_CELLS_XZ; nZ++)
 			{
-				for (int nY = 0; nY < 48; nY++)
+				for (int nY = 0; nY < NOISE_CELLS_Y; nY++)
 				{
-					double x0y0z0 = noises[getNoiseIndex(nX, nZ)][nY];
-					double x1y0z0 = noises[getNoiseIndex(nX + 1, nZ)][nY];
-					double x0y0z1 = noises[getNoiseIndex(nX, nZ + 1)][nY];
-					double x1y0z1 = noises[getNoiseIndex(nX + 1, nZ + 1)][nY];
+					double[] densitiesX0Z0 = noises[getNoiseIndex(nX, nZ)];
+					double[] densitiesX1Z0 = noises[getNoiseIndex(nX + 1, nZ)];
+					double[] densitiesX0Z1 = noises[getNoiseIndex(nX, nZ + 1)];
+					double[] densitiesX1Z1 = noises[getNoiseIndex(nX + 1, nZ + 1)];
 
-					double x0y1z0 = noises[getNoiseIndex(nX, nZ)][nY + 1];
-					double x1y1z0 = noises[getNoiseIndex(nX + 1, nZ)][nY + 1];
-					double x0y1z1 = noises[getNoiseIndex(nX, nZ + 1)][nY + 1];
-					double x1y1z1 = noises[getNoiseIndex(nX + 1, nZ + 1)][nY + 1];
-
-					for (int pY = 0; pY < 8; pY++)
+					for (int pY = 0; pY < BLOCKS_PER_NOISE_CELL_Y; pY++)
 					{
-						double yP = pY / 8.0;
-						int rY = (nY * 8 + pY) - 64;
+						double yProgress = pY / (double)BLOCKS_PER_NOISE_CELL_Y;
+						int rY = (nY * BLOCKS_PER_NOISE_CELL_Y) + pY + WORLD_MIN_Y;
+						double x0z0 = lerpVertical(densitiesX0Z0, nY, yProgress);
+						double x1z0 = lerpVertical(densitiesX1Z0, nY, yProgress);
+						double x0z1 = lerpVertical(densitiesX0Z1, nY, yProgress);
+						double x1z1 = lerpVertical(densitiesX1Z1, nY, yProgress);
 
-						double x0z0 = Mth.lerp(yP, x0y0z0, x0y1z0);
-						double x1z0 = Mth.lerp(yP, x1y0z0, x1y1z0);
-						double x0z1 = Mth.lerp(yP, x0y0z1, x0y1z1);
-						double x1z1 = Mth.lerp(yP, x1y0z1, x1y1z1);
-
-						for (int pX = 0; pX < 4; pX++)
+						for (int pX = 0; pX < BLOCKS_PER_NOISE_CELL_XZ; pX++)
 						{
-							double xP = pX / 4.0;
-							int rX = nX * 4 + pX;
+							double xProgress = pX / (double)BLOCKS_PER_NOISE_CELL_XZ;
+							int rX = nX * BLOCKS_PER_NOISE_CELL_XZ + pX;
+							double z0 = Mth.lerp(xProgress, x0z0, x1z0);
+							double z1 = Mth.lerp(xProgress, x0z1, x1z1);
 
-							double z0 = Mth.lerp(xP, x0z0, x1z0);
-							double z1 = Mth.lerp(xP, x0z1, x1z1);
-
-							for (int pZ = 0; pZ < 4; pZ++)
+							for (int pZ = 0; pZ < BLOCKS_PER_NOISE_CELL_XZ; pZ++)
 							{
-								double zP = pZ / 4.0;
-								int rZ = nZ * 4 + pZ;
-
-								double noise = Mth.lerp(zP, z0, z1);
+								double zProgress = pZ / (double)BLOCKS_PER_NOISE_CELL_XZ;
+								int rZ = nZ * BLOCKS_PER_NOISE_CELL_XZ + pZ;
+								double density = Mth.lerp(zProgress, z0, z1);
 
 								pos.set(rX, rY, rZ);
-								chunk.setBlockState(pos, noise > 0 ? geology : Blocks.AIR.defaultBlockState());
+								chunk.setBlockState(pos, density > 0 ? geology : Blocks.AIR.defaultBlockState());
 							}
 						}
 					}
@@ -166,37 +168,99 @@ public final class TerrainGenerator
 
 	private static int getNoiseIndex(int x, int z)
 	{
-		return (x * 5) + z;
+		return (x * NOISE_POINTS_XZ) + z;
 	}
 
 	private void sampleNoises(double[][] noises, int x, int z)
 	{
-		for (int x1 = 0; x1 < 5; x1++)
+		for (int x1 = 0; x1 < NOISE_POINTS_XZ; x1++)
 		{
-			for (int z1 = 0; z1 < 5; z1++)
+			for (int z1 = 0; z1 < NOISE_POINTS_XZ; z1++)
 			{
-				Reference2DoubleMap<TerrainBuilder> builders = new Reference2DoubleOpenHashMap<>();
+				sampleNoiseColumn(noises[getNoiseIndex(x1, z1)], x + x1, z + z1);
+			}
+		}
+	}
 
-				for (int x2 = -2; x2 <= 2; x2++)
+	/**
+	 * Samples the pre-surface density column using the same biome blending,
+	 * noise lattice, and trilinear interpolation used during chunk generation.
+	 */
+	public NoiseColumn getBaseColumn(int blockX, int blockZ, int minY, int height)
+	{
+		NoiseColumn column = new NoiseColumn(minY, height);
+		int gridX = Math.floorDiv(blockX, BLOCKS_PER_NOISE_CELL_XZ);
+		int gridZ = Math.floorDiv(blockZ, BLOCKS_PER_NOISE_CELL_XZ);
+		double xProgress = Math.floorMod(blockX, BLOCKS_PER_NOISE_CELL_XZ) / (double)BLOCKS_PER_NOISE_CELL_XZ;
+		double zProgress = Math.floorMod(blockZ, BLOCKS_PER_NOISE_CELL_XZ) / (double)BLOCKS_PER_NOISE_CELL_XZ;
+
+		double[][] cornerDensities = new double[4][NOISE_POINTS_Y];
+		sampleNoiseColumn(cornerDensities[0], gridX, gridZ);
+		sampleNoiseColumn(cornerDensities[1], gridX + 1, gridZ);
+		sampleNoiseColumn(cornerDensities[2], gridX, gridZ + 1);
+		sampleNoiseColumn(cornerDensities[3], gridX + 1, gridZ + 1);
+
+		for (int noiseY = NOISE_CELLS_Y - 1; noiseY >= 0; noiseY--)
+		{
+			for (int localY = 0; localY < BLOCKS_PER_NOISE_CELL_Y; localY++)
+			{
+				double yProgress = localY / (double)BLOCKS_PER_NOISE_CELL_Y;
+				double density = Mth.lerp2(
+						xProgress,
+						zProgress,
+						lerpVertical(cornerDensities[0], noiseY, yProgress),
+						lerpVertical(cornerDensities[1], noiseY, yProgress),
+						lerpVertical(cornerDensities[2], noiseY, yProgress),
+						lerpVertical(cornerDensities[3], noiseY, yProgress));
+				int blockY = noiseY * BLOCKS_PER_NOISE_CELL_Y + localY + WORLD_MIN_Y;
+				if (density > 0.0 && blockY >= minY && blockY < minY + height)
 				{
-					for (int z2 = -2; z2 <= 2; z2++)
-					{
-						TerrainBiome biome = biomes.getBiome(x + x1 + x2, z + z1 + z2);
-
-						builders.mergeDouble(biome.terrain(), 1.0, Double::sum);
-					}
-				}
-
-				for (Reference2DoubleMap.Entry<TerrainBuilder> e : builders.reference2DoubleEntrySet())
-				{
-					double weight = e.getDoubleValue() / 25.0;
-					for (int i = 0; i < 49; i++)
-					{
-						noises[x1 * 5 + z1][i] += e.getKey().build(x + x1, i - 8, z + z1) * weight;
-					}
+					column.setSolid(blockY);
 				}
 			}
 		}
+
+		return column;
+	}
+
+	private void sampleNoiseColumn(double[] densities, int gridX, int gridZ)
+	{
+		var weights = getTerrainWeights(gridX, gridZ);
+		for (int noiseY = 0; noiseY < NOISE_POINTS_Y; noiseY++)
+		{
+			densities[noiseY] = sampleDensity(weights, gridX, noiseY + NOISE_MIN_Y, gridZ);
+		}
+	}
+
+	private Reference2DoubleMap<TerrainBuilder> getTerrainWeights(int gridX, int gridZ)
+	{
+		Reference2DoubleMap<TerrainBuilder> builders = new Reference2DoubleOpenHashMap<>();
+		for (int xOffset = -BIOME_BLEND_RADIUS; xOffset <= BIOME_BLEND_RADIUS; xOffset++)
+		{
+			for (int zOffset = -BIOME_BLEND_RADIUS; zOffset <= BIOME_BLEND_RADIUS; zOffset++)
+			{
+				TerrainBiome biome = this.biomes.getBiome(gridX + xOffset, gridZ + zOffset);
+				builders.mergeDouble(biome.terrain(), 1.0, Double::sum);
+			}
+		}
+
+		return builders;
+	}
+
+	private static double sampleDensity(Reference2DoubleMap<TerrainBuilder> builders, int x, int y, int z)
+	{
+		double density = 0.0;
+		for (Reference2DoubleMap.Entry<TerrainBuilder> entry : builders.reference2DoubleEntrySet())
+		{
+			density += entry.getKey().build(x, y, z) * (entry.getDoubleValue() / BIOME_BLEND_SAMPLE_COUNT);
+		}
+
+		return density;
+	}
+
+	private static double lerpVertical(double[] densities, int noiseY, double yProgress)
+	{
+		return Mth.lerp(yProgress, densities[noiseY], densities[noiseY + 1]);
 	}
 
 	public void buildSurface(ChunkView chunk)

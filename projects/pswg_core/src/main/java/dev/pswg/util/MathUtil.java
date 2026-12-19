@@ -115,7 +115,7 @@ public class MathUtil
 
 		var relativeSpeed = posA.distanceTo(posB) - posA.add(velA).distanceTo(posB.add(velB));
 
-		return Mth.clamp((float)(relativeSpeed / SPEED_OF_SOUND), -1, 1);
+		return Math.clamp((float)(relativeSpeed / SPEED_OF_SOUND), -1.0F, 1.0F);
 	}
 
 	public static Vec3 project(Vec3 v, Vec3 onto)

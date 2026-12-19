@@ -1,6 +1,7 @@
 package dev.pswg.block;
 
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.level.block.BeaconBeamBlock;
 
 public class SelfConnectingStainedGlassBlock extends SelfConnectingGlassBlock implements BeaconBeamBlock
@@ -14,8 +15,8 @@ public class SelfConnectingStainedGlassBlock extends SelfConnectingGlassBlock im
 	}
 
 	@Override
-	public DyeColor getColor()
+	public int getColor()
 	{
-		return color;
+		return CommonColors.TEXTURE_TINT_COLORS.pick(color);
 	}
 }

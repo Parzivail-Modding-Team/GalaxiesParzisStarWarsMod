@@ -20,7 +20,7 @@ public class FuelSlot extends Slot
 	 */
 	public FuelSlot(Container inventory, int index, int x, int y)
 	{
-		super(inventory, index, x, y);
+		super(inventory, index, x, y, Section.FUEL);
 	}
 
 	@Override

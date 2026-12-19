@@ -32,6 +32,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.function.BooleanSupplier;
+
 public abstract class GrenadeEntity extends ThrowableProjectile
 {
 	public enum CollisionType
@@ -160,11 +162,11 @@ public abstract class GrenadeEntity extends ThrowableProjectile
 		return super.interact(player, hand, hitPos);
 	}
 	@Override
-	protected void onInsideBlock(BlockState state)
+	protected void onInsideBlock(BlockState state, BooleanSupplier centerInsideBlock)
 	{
 		if (state.is(GadgetsBlocks.Tags.DETONATES_GRENADE))
 			explode();
-		super.onInsideBlock(state);
+		super.onInsideBlock(state, centerInsideBlock);
 	}
 
 	@Override
@@ -188,7 +190,7 @@ public abstract class GrenadeEntity extends ThrowableProjectile
 
 			BlockState hitState = this.level().getBlockState(blockHit.getBlockPos());
 			double hardness = hitState.getDestroySpeed(level(), blockHit.getBlockPos());
-			double restitution = Mth.clamp(0.4 - 0.25 / hardness, 0.1, 1);
+			double restitution = Math.clamp(0.4 - 0.25 / hardness, 0.1, 1);
 			double blockMultiplier = 1;
 
 			if (level().getBlockState(blockHit.getBlockPos()).is(GalaxiesBlocks.Tags.BOUNCY))
@@ -218,7 +220,7 @@ public abstract class GrenadeEntity extends ThrowableProjectile
 	{
 		BlockState state = level().getBlockState(blockHitResult.getBlockPos());
 		if (getDeltaMovement().length() > 0.05f)
-			this.playSound(state.getSoundType().getHitSound(), 0.5f, 1f);
+			state.getSounds(level()).hitSound().ifPresent(sound -> this.playSound(sound, 0.5f, 1f));
 	}
 
 	public float getExplosionPower()

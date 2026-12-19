@@ -37,7 +37,7 @@ public class FragmentationGrenadeSparkParticle extends CrossPointingParticle
 	public int getLightCoords(float tint)
 	{
 		float f = ((float)this.age + tint) / (float)this.lifetime;
-		f = Mth.clamp(f, 0.0F, 1.0F);
+		f = Math.clamp(f, 0.0F, 1.0F);
 		int i = super.getLightCoords(tint);
 		int j = i & 255;
 		int k = i >> 16 & 255;
@@ -68,7 +68,7 @@ public class FragmentationGrenadeSparkParticle extends CrossPointingParticle
 			}
 
 			var a = (this.age / (float)this.lifetime) / 4f;
-			this.setColor(Mth.clamp(Ease.outCubic(1.5f * a), 0, 1), Mth.clamp(Ease.outCubic(3 * a), 0, 1), 1);
+			this.setColor(Math.clamp(Ease.outCubic(1.5f * a), 0, 1), Math.clamp(Ease.outCubic(3 * a), 0, 1), 1);
 		}
 	}
 

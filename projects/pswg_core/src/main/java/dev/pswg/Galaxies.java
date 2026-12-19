@@ -23,6 +23,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -31,7 +32,6 @@ import net.minecraft.world.damagesource.DamageType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -157,11 +157,11 @@ public final class Galaxies implements ModInitializer
 
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
 			dispatcher.register(Commands.literal("cdim")
-			                                  .requires(source -> Commands.hasPermission(Commands.LEVEL_GAMEMASTERS).test(source) && source.getEntity() != null)
+			                                  .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 			                                  .then(Commands.argument("dimension", DimensionArgument.dimension())
 			                                                      .executes(context -> {
 				                                                      var world = DimensionArgument.getDimension(context, "dimension");
-				                                                      DimensionTeleporter.teleport(Objects.requireNonNull(context.getSource().getEntity()), world);
+				                                                      DimensionTeleporter.teleport(context.getSource().getEntityOrException(), world);
 				                                                      return 1;
 			                                                      })));
 		});

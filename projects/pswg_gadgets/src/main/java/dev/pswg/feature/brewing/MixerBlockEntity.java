@@ -35,6 +35,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.component.CookingFuel;
+import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -317,7 +318,7 @@ public class MixerBlockEntity extends BaseContainerBlockEntity implements Worldl
 			}
 			if (mixer.litTimeRemaining > 0 && drinkContainerPresent && inputStack.has(DataComponents.DYE) && mixer.drinkColors.size() < 3)
 			{
-				mixer.drinkColors.add(inputStack.getOrDefault(DataComponents.DYE, net.minecraft.world.item.DyeColor.WHITE).getTextureDiffuseColor());
+				mixer.drinkColors.add(FireworkExplosion.defaultFireworkTint(inputStack.getOrDefault(DataComponents.DYE, net.minecraft.world.item.DyeColor.WHITE)));
 				inputStack.shrink(1);
 				sendSyncPacket(mixer);
 			}

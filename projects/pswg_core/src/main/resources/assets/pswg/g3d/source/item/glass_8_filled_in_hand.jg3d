@@ -2714,7 +2714,7 @@
 		"gui_light": "side",
 		"ambientocclusion": true,
 		"textures": {
-			"particle": "pswg:ptex/item/3d/glass_8_overlay_in_hand"
+			"particle": "pswg:item/3d/glass_8_overlay_in_hand"
 		}
 	}
 }

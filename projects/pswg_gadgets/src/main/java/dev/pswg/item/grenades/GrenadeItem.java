@@ -224,31 +224,16 @@ public abstract class GrenadeItem extends Item implements ILeftClickUsable, Proj
 	}
 
 	/**
-	 * methods used for dispenser behavior
-	 * createEntity should be overwritten, or a NPE will be caused
+	 * Primes the grenade before the dispenser sets its launch velocity.
 	 */
 	@Override
 	public Projectile asProjectile(Level world, Position pos, ItemStack stack, Direction direction)
 	{
-		GrenadeEntity grenade = getEntityType().create(world, EntitySpawnReason.EVENT);
-		shoot(grenade, pos.x(), pos.y(), pos.z(), 1f, 0);
-		return grenade;
-	}
-
-	@Override
-	public ProjectileItem.DispenseConfig createDispenseConfig()
-	{
-		return ProjectileItem.super.createDispenseConfig();
-	}
-
-	@Override
-	public void shoot(Projectile entity, double x, double y, double z, float power, float uncertainty)
-	{
-		GrenadeEntity grenade = (GrenadeEntity)entity;
+		GrenadeEntity grenade = getEntityType().create(world, EntitySpawnReason.DISPENSER);
 		grenade.setLife(baseTicksToExplosion);
 		grenade.setPrimed(true);
-		grenade.setPosRaw(x, y, z);
-		ProjectileItem.super.shoot(entity, x, y, z, power, uncertainty);
+		grenade.setPos(pos.x(), pos.y(), pos.z());
+		return grenade;
 	}
 
 	/*

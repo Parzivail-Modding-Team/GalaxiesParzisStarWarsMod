@@ -7,7 +7,7 @@ public class SingleItemInputSlot extends Slot
 {
 	public SingleItemInputSlot(Container inventory, int index, int x, int y)
 	{
-		super(inventory, index, x, y);
+		super(inventory, index, x, y, Section.INPUT);
 	}
 
 	@Override

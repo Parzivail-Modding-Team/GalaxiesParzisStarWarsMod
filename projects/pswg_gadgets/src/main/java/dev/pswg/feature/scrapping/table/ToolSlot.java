@@ -11,7 +11,7 @@ public class ToolSlot extends Slot
 
 	public ToolSlot(Container inventory, int index, int x, int y, Item tool)
 	{
-		super(inventory, index, x, y);
+		super(inventory, index, x, y, Section.INPUT);
 		this.tool = tool;
 	}
 
