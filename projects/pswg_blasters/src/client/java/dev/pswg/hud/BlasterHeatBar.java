@@ -170,24 +170,34 @@ public final class BlasterHeatBar
 	{
 		var cursorWidth = compact ? 1 : 3;
 		var cursorHeight = compact ? height : 7;
-		var cursorX = x + Math.round(Math.clamp(fraction, 0, 1) * (width - cursorWidth));
+		var cursorX = x + Math.clamp(fraction, 0, 1) * (width - cursorWidth);
 		var cursorY = compact ? y : y - 2;
 
-		context.blit(
-				GuiPipeline.TEXTURED,
-				TEXTURE,
-				cursorX,
-				cursorY,
-				0,
-				24,
-				cursorWidth,
-				cursorHeight,
-				3,
-				7,
-				256,
-				256,
-				-1
-		);
+		var pose = context.pose();
+		pose.pushMatrix();
+		try
+		{
+			pose.translate(cursorX, cursorY);
+			context.blit(
+					GuiPipeline.TEXTURED,
+					TEXTURE,
+					0,
+					0,
+					0,
+					24,
+					cursorWidth,
+					cursorHeight,
+					3,
+					7,
+					256,
+					256,
+					-1
+			);
+		}
+		finally
+		{
+			pose.popMatrix();
+		}
 	}
 
 	/**
