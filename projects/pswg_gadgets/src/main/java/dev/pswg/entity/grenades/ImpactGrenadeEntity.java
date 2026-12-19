@@ -14,6 +14,8 @@ import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.function.BooleanSupplier;
+
 public class ImpactGrenadeEntity extends GrenadeEntity
 {
 	public ImpactGrenadeEntity(EntityType<? extends ThrowableProjectile> entityType, Level world)
@@ -23,11 +25,11 @@ public class ImpactGrenadeEntity extends GrenadeEntity
 	}
 
 	@Override
-	protected void onInsideBlock(BlockState state)
+	protected void onInsideBlock(BlockState state, BooleanSupplier centerInsideBlock)
 	{
 		if (isPrimed())
 			explode();
-		super.onInsideBlock(state);
+		super.onInsideBlock(state, centerInsideBlock);
 	}
 
 	@Override

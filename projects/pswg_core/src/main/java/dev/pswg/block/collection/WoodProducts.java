@@ -31,7 +31,7 @@ public class WoodProducts
 		this.slab = Registrar.block(Galaxies.id(key+"_slab"), VerticalSlabBlock::new, settings);
 		this.fence = Registrar.block(Galaxies.id(key+"_fence"),FenceBlock::new, settings);
 		this.gate = Registrar.block(Galaxies.id(key+"_gate"), blockSettings -> new FenceGateBlock(WoodType.OAK, blockSettings), settings);
-		this.trapdoor = Registrar.block(Galaxies.id(key+"_trapdoor"), blockSettings -> new TrapDoorBlock(BlockSetType.OAK, blockSettings), settings);
-		this.door = Registrar.block(Galaxies.id(key+"_door"), blockSettings -> new DoorBlock(BlockSetType.OAK, blockSettings),settings);
+		this.trapdoor = Registrar.block(Galaxies.id(key+"_trapdoor"), blockSettings -> new TrapDoorBlock(BlockSetType.DEFAULT_WOOD, blockSettings), settings);
+		this.door = Registrar.block(Galaxies.id(key+"_door"), blockSettings -> new DoorBlock(BlockSetType.DEFAULT_WOOD, blockSettings),settings);
 	}
 }

@@ -1,37 +1,28 @@
 package dev.pswg.util.worldgen.mc;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.pswg.util.worldgen.TerrainGenerator;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BiConsumer;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.WorldGenRegion;
-import net.minecraft.world.*;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
-import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.NoiseColumn;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -77,17 +68,16 @@ public class GalaxiesChunkGenerator extends ChunkGenerator
 	@Override
 	public int getGenDepth()
 	{
-		return -64;
+		return TerrainGenerator.WORLD_HEIGHT;
 	}
 
 	/**
-	 * Builds custom terrain and surface layers in Minecraft's 26.3 terrain stage.
+	 * Builds custom terrain and surface layers during Minecraft's terrain stage.
 	 *
 	 * @param chunk the chunk being generated
 	 * @param blender the blender for old-world terrain transitions
 	 * @param randomState the worldgen random state
 	 * @param structureManager the structure manager
-	 * @param biomeManager the biome manager
 	 * @param carverBiomeRegion the optional region used for carver biome sampling
 	 * @param possibleBiomes the possible biomes in the generated chunk
 	 * @return the completed chunk
@@ -98,7 +88,6 @@ public class GalaxiesChunkGenerator extends ChunkGenerator
 			Blender blender,
 			RandomState randomState,
 			StructureManager structureManager,
-			BiomeManager biomeManager,
 			@Nullable WorldGenRegion carverBiomeRegion,
 			Set<Holder<Biome>> possibleBiomes)
 	{
@@ -106,12 +95,6 @@ public class GalaxiesChunkGenerator extends ChunkGenerator
 		this.backing.buildSurface(new MinecraftChunkView(chunk));
 
 		return CompletableFuture.completedFuture(chunk);
-	}
-
-	@Override
-	public void createStructures(RegistryAccess registryManager, ChunkGeneratorStructureState placementCalculator, StructureManager structureAccessor, ChunkAccess chunk, StructureTemplateManager structureTemplateManager, ResourceKey<Level> dimension)
-	{
-		super.createStructures(registryManager, placementCalculator, structureAccessor, chunk, structureTemplateManager, dimension);
 	}
 
 	@Override
@@ -129,23 +112,17 @@ public class GalaxiesChunkGenerator extends ChunkGenerator
 	@Override
 	public int getMinY()
 	{
-		return -64;
-	}
-
-	@Override
-	public int getBaseHeight(int x, int z, Heightmap.Types heightmap, LevelHeightAccessor world, RandomState noiseConfig)
-	{
-		return 0;
+		return TerrainGenerator.WORLD_MIN_Y;
 	}
 
 	@Override
 	public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor world, RandomState noiseConfig)
 	{
-		return new NoiseColumn(0, new BlockState[0]);
+		return this.backing.getBaseColumn(x, z, world.getMinY(), world.getHeight());
 	}
 
 	@Override
-	public void addDebugScreenInfo(List<String> text, RandomState noiseConfig, BlockPos pos, SamplerContext samplerContext)
+	public void addDebugScreenInfo(BiConsumer<String, String> addFact, RandomState noiseConfig, BlockPos pos, SamplerContext samplerContext)
 	{
 
 	}

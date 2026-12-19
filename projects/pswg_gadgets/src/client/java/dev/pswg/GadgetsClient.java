@@ -1,6 +1,7 @@
 package dev.pswg;
 
 import com.google.common.collect.Maps;
+import com.mojang.serialization.MapCodec;
 import dev.pswg.api.GalaxiesClientAddon;
 import dev.pswg.container.GadgetsParticleTypes;
 import dev.pswg.container.GadgetsScreenHandlerTypes;
@@ -20,12 +21,17 @@ import dev.pswg.screens.ScrappingTableScreen;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.particle.ParticleGroup;
 import net.minecraft.client.renderer.entity.NoopRenderer;
-import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
+import net.minecraft.core.Registry;
+import net.minecraft.core.WritableRegistry;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import org.joml.Vector2i;
 
@@ -47,9 +53,29 @@ public class GadgetsClient implements GalaxiesClientAddon
 	{
 		var modelId = Gadgets.id("item/" + modelName + "_in_hand");
 		var primedModelId = primed ? Gadgets.id("item/" + modelName + "_primed_in_hand") : null;
-		EntityRendererRegistry.register(
+		registerEntityRenderer(
 				type,
 				context -> new G3dGrenadeEntityRenderer<>(context, modelId, primedModelId)
+		);
+	}
+
+	private static <T extends Entity> void registerEntityRenderer(
+			EntityType<? extends T> type,
+			EntityRendererProvider<T> renderer
+	)
+	{
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, type, renderer);
+	}
+
+	private static <T extends ConditionalItemModelProperty> void registerConditionalItemModelProperty(
+			String path,
+			MapCodec<T> codec
+	)
+	{
+		Registry.register(
+				BuiltInClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE,
+				Gadgets.id(path),
+				codec
 		);
 	}
 
@@ -63,10 +89,10 @@ public class GadgetsClient implements GalaxiesClientAddon
 		registerGrenade(GadgetsEntities.SMOKE_SIGNAL_GRENADE_ENTITY, "smoke_signal_grenade", true);
 		registerGrenade(GadgetsEntities.IMPACT_GRENADE_ENTITY, "impact_grenade", false);
 		registerGrenade(GadgetsEntities.INFERNO_GRENADE_ENTITY, "inferno_grenade", true);
-		EntityRendererRegistry.register(GadgetsEntities.PRESSURE_MINE_ENTITY, PressureMineEntityRenderer::new);
-		EntityRendererRegistry.register(GadgetsEntities.TRIPWIRE_MINE_ENTITY, TripwireMineEntityRenderer::new);
-		EntityRendererRegistry.register(GadgetsEntities.NERVE_GAS, NoopRenderer::new);
-		EntityRendererRegistry.register(GadgetsEntities.SMOKE_GAS, NoopRenderer::new);
+		registerEntityRenderer(GadgetsEntities.PRESSURE_MINE_ENTITY, PressureMineEntityRenderer::new);
+		registerEntityRenderer(GadgetsEntities.TRIPWIRE_MINE_ENTITY, TripwireMineEntityRenderer::new);
+		registerEntityRenderer(GadgetsEntities.NERVE_GAS, NoopRenderer::new);
+		registerEntityRenderer(GadgetsEntities.SMOKE_GAS, NoopRenderer::new);
 
 		ParticleProviderRegistry.getInstance().register(GadgetsParticleTypes.EXPLOSION_SMOKE_PARTICLE, ExplosionSmokeParticle.Factory::new);
 		ParticleProviderRegistry.getInstance().register(GadgetsParticleTypes.FRAGMENTATION_GRENADE_SPARK_PARTICLE, FragmentationGrenadeSparkParticle.Factory::new);
@@ -80,8 +106,10 @@ public class GadgetsClient implements GalaxiesClientAddon
 
 		ParticleProviderRegistry.getInstance().register(GadgetsParticleTypes.LASER_CUT_PARTICLE, LaserCutParticle.Factory::new);
 
-		MenuScreens.register(GadgetsScreenHandlerTypes.SCRAPPING_TABLE, ScrappingTableScreen::new);
-		MenuScreens.register(GadgetsScreenHandlerTypes.MIXER, MixerScreen::new);
+		WritableRegistry<MenuScreens.ScreenConstructor<?, ?>> menuScreens =
+				(WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN;
+		MenuScreens.register(menuScreens, GadgetsScreenHandlerTypes.SCRAPPING_TABLE, ScrappingTableScreen::new);
+		MenuScreens.register(menuScreens, GadgetsScreenHandlerTypes.MIXER, MixerScreen::new);
 
 		ClientTickEvents.END_CLIENT_TICK.register(LaserCutterHandler::tick);
 
@@ -109,9 +137,9 @@ public class GadgetsClient implements GalaxiesClientAddon
 		MixerScreen.ICON_MAP.put(MobEffects.SPEED, new Vector2i(382, 273));
 		MixerScreen.ICON_MAP.put(MobEffects.STRENGTH, new Vector2i(448, 448));
 
-		ConditionalItemModelProperties.ID_MAPPER.put(Gadgets.id("has_capsule"), HasCapsuleProperty.CODEC);
-		ConditionalItemModelProperties.ID_MAPPER.put(Gadgets.id("has_extractor"), HasExtractorProperty.CODEC);
-		ConditionalItemModelProperties.ID_MAPPER.put(Gadgets.id("has_drill"), HasDrillProperty.CODEC);
+		registerConditionalItemModelProperty("has_capsule", HasCapsuleProperty.CODEC);
+		registerConditionalItemModelProperty("has_extractor", HasExtractorProperty.CODEC);
+		registerConditionalItemModelProperty("has_drill", HasDrillProperty.CODEC);
 
 		Gadgets.LOGGER.info("Client module initialized");
 	}

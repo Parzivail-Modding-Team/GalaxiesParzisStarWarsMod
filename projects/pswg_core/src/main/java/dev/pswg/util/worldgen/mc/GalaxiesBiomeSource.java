@@ -12,9 +12,9 @@ import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 
 /**
  * Supplies Tatooine biomes from PSWG's layered biome sampler.
@@ -55,7 +55,7 @@ public class GalaxiesBiomeSource extends BiomeSource
 	 * @return a resolver for PSWG's biome layers
 	 */
 	@Override
-	public BiomeResolver createResolver(Climate.Sampler sampler)
+	public NoiseBiomeResolver createResolver(Climate.Sampler sampler)
 	{
 		return (x, y, z) -> this.biomes.getOrThrow(this.backingGen.getBiome(x, z).backing());
 	}

@@ -137,7 +137,7 @@ public class ProcNoise
 			dSumX = dSumX + amp * nY * -nX;
 			dSumY = dSumY + amp * nZ * -nX;
 			freq = freq * lacunarity;
-			amp = amp * gain * Mth.clamp(sum, 0, 1);
+			amp = amp * gain * Math.clamp(sum, 0.0, 1.0);
 		}
 
 		return sum;

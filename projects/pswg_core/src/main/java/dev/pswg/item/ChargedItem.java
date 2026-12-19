@@ -1,7 +1,6 @@
 package dev.pswg.item;
 
 import dev.pswg.item.component.StoredCharge;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -29,7 +28,7 @@ public class ChargedItem extends Item
 	public int getBarWidth(ItemStack stack)
 	{
 		var charge = stack.get(StoredCharge.COMPONENT);
-		return charge == null ? 0 : Mth.clamp(Math.round(13f * charge.current() / charge.capacity()), 0, 13);
+		return charge == null ? 0 : Math.clamp(Math.round(13f * charge.current() / charge.capacity()), 0, 13);
 	}
 
 	@Override

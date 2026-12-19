@@ -29,7 +29,7 @@ public class CanyonTerrainBuilder extends TerrainBuilder
 			wx *= 6; // TODO: noise!
 		}
 
-		wx = Mth.clamp(wx, 0, 1);
+		wx = Math.clamp(wx, 0.0, 1.0);
 
 		// TODO: add a bit of variance
 		return (-y + 9) + (wx * 4.5) + (noiseMini.sample(x, y, z) * 0.35);

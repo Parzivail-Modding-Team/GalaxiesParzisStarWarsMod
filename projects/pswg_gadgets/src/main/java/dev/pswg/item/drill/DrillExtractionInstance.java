@@ -3,6 +3,7 @@ package dev.pswg.item.drill;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -23,7 +24,7 @@ public record DrillExtractionInstance(int blocksExtracted, int blocksToExtract, 
 			DrillExtractionInstance::blocksExtracted,
 			ByteBufCodecs.INT,
 			DrillExtractionInstance::blocksToExtract,
-			ByteBufCodecs.fromCodec(BlockPos.CODEC.listOf()),
+			ByteBufCodecs.fromCodec(BlockPos.CODEC.listOf(), NbtAccounter::defaultQuota),
 			DrillExtractionInstance::markedBlocks,
 			DrillExtractionInstance::new
 	);

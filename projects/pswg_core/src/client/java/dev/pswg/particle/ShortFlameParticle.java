@@ -43,7 +43,7 @@ public class ShortFlameParticle extends RisingParticle
 	public int getLightCoords(float tint)
 	{
 		float f = ((float)this.age + tint) / (float)this.lifetime;
-		f = Mth.clamp(f, 0.0F, 1.0F);
+		f = Math.clamp(f, 0.0F, 1.0F);
 		int i = super.getLightCoords(tint);
 		int j = i & 0xFF;
 		int k = i >> 16 & 0xFF;

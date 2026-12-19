@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.ColoredFallingBlock;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.TintedParticleLeavesBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -65,7 +65,7 @@ public class GalaxiesBlocks
 	@DataGenBlock(itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK)
 	public static final DyedStoneProducts DYED_POURSTONE = new DyedStoneProducts(color -> new StoneProducts(BlockBehaviour.Properties.of().strength(1.25F).requiresCorrectToolForDrops(), color.name().toLowerCase() + "_pourstone"));
 	@DataGenBlock(model = DataGenBlockModel.CONNECTING_CUBE)
-	public static final SelfConnectingBlock DURASTEEL_CONNECTING_POURSTONE = Registrar.block(Galaxies.id("durasteel_bordered_pourstone"), SelfConnectingBlock::new, BlockBehaviour.Properties.of().sound(SoundType.METAL).strength(1.5F).requiresCorrectToolForDrops());
+	public static final SelfConnectingBlock DURASTEEL_CONNECTING_POURSTONE = Registrar.block(Galaxies.id("durasteel_bordered_pourstone"), SelfConnectingBlock::new, BlockBehaviour.Properties.of().sound(BlockSoundSets.METAL).strength(1.5F).requiresCorrectToolForDrops());
 	@DataGenBlock
 	public static final StoneProducts MASSASSI = new StoneProducts(BlockBehaviour.Properties.of().strength(1.5F).requiresCorrectToolForDrops(), "massassi_stone");
 	@DataGenBlock
@@ -97,28 +97,28 @@ public class GalaxiesBlocks
 	public static final Block CHISELED_DESERT = createBlock("chiseled_desert_sandstone", BlockBehaviour.Properties.of().strength(0.5F));
 	/// SAND
 	@DataGenBlock(itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK)
-	public static final ColoredFallingBlock DESERT_SAND = createFallingBlock("desert_sand", BlockBehaviour.Properties.of().sound(SoundType.SAND).strength(0.5F), new ColorRGBA(0xFFEDBB8A));
+	public static final ColoredFallingBlock DESERT_SAND = createFallingBlock("desert_sand", BlockBehaviour.Properties.of().sound(BlockSoundSets.SAND).strength(0.5F), new ColorRGBA(0xFFEDBB8A));
 	@DataGenBlock(itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK)
-	public static final ColoredFallingBlock PIT_SAND = createFallingBlock("pit_sand", BlockBehaviour.Properties.of().sound(SoundType.SAND).strength(0.5F), new ColorRGBA(0xFFEAC795));
+	public static final ColoredFallingBlock PIT_SAND = createFallingBlock("pit_sand", BlockBehaviour.Properties.of().sound(BlockSoundSets.SAND).strength(0.5F), new ColorRGBA(0xFFEAC795));
 	@DataGenBlock(itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK)
-	public static final ColoredFallingBlock FINE_SAND = createFallingBlock("fine_sand", BlockBehaviour.Properties.of().sound(SoundType.SAND).strength(0.5F), new ColorRGBA(0xFFE9C490));
+	public static final ColoredFallingBlock FINE_SAND = createFallingBlock("fine_sand", BlockBehaviour.Properties.of().sound(BlockSoundSets.SAND).strength(0.5F), new ColorRGBA(0xFFE9C490));
 	@DataGenBlock(model = DataGenBlockModel.ACCUMULATING)
-	public static final AccumulatingBlock LOOSE_DESERT_SAND = createAccumulatingBlock("loose_desert_sand", BlockBehaviour.Properties.of().sound(SoundType.SAND).strength(0.5F), DESERT_SAND);
+	public static final AccumulatingBlock LOOSE_DESERT_SAND = createAccumulatingBlock("loose_desert_sand", BlockBehaviour.Properties.of().sound(BlockSoundSets.SAND).strength(0.5F), DESERT_SAND);
 	@DataGenBlock(itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK)
-	public static final ColoredFallingBlock CANYON_SAND = createFallingBlock("canyon_sand", BlockBehaviour.Properties.of().sound(SoundType.SAND).strength(0.5F), new ColorRGBA(0xFFC59572));
+	public static final ColoredFallingBlock CANYON_SAND = createFallingBlock("canyon_sand", BlockBehaviour.Properties.of().sound(BlockSoundSets.SAND).strength(0.5F), new ColorRGBA(0xFFC59572));
 	/// SALT
 	@DataGenBlock(itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK, rotation = DataGenBlockRotation.RANDOM_ROTATION_X, blockTags = { DataGenBlockTag.BUSH_PLACEABLE, DataGenBlockTag.ARID_PLANT_PLACEABLE })
-	public static final Block CAKED_SALT = createBlock("caked_salt", BlockBehaviour.Properties.of().sound(SoundType.SAND).strength(0.5F));
+	public static final Block CAKED_SALT = createBlock("caked_salt", BlockBehaviour.Properties.of().sound(BlockSoundSets.SAND).strength(0.5F));
 	/// GRAVEL
 	@DataGenBlock(itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK, rotation = DataGenBlockRotation.RANDOM_ROTATION_X)
-	public static final FallingBlock JUNDLAND_GRAVEL = createFallingBlock("jundland_gravel", BlockBehaviour.Properties.of().sound(SoundType.GRAVEL).strength(0.5F), new ColorRGBA(0xFF7A5346));
+	public static final FallingBlock JUNDLAND_GRAVEL = createFallingBlock("jundland_gravel", BlockBehaviour.Properties.of().sound(BlockSoundSets.GRAVEL).strength(0.5F), new ColorRGBA(0xFF7A5346));
 	/// DIRT
 	@DataGenBlock(itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK)
-	public static final ReducedDryingStoneProducts RUINED_WET_POURSTONE = new ReducedDryingStoneProducts(BlockBehaviour.Properties.of().sound(SoundType.GRAVEL).noCollision().strength(0.5F), "ruined_wet_pourstone", CRACKED_POURSTONE.block, 10, new ColorRGBA(0xFF986A39));
+	public static final ReducedDryingStoneProducts RUINED_WET_POURSTONE = new ReducedDryingStoneProducts(BlockBehaviour.Properties.of().sound(BlockSoundSets.GRAVEL).noCollision().strength(0.5F), "ruined_wet_pourstone", CRACKED_POURSTONE.block, 10, new ColorRGBA(0xFF986A39));
 	@DataGenBlock(itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK)
-	public static final ReducedDryingRuiningStoneProducts WET_POURSTONE = new ReducedDryingRuiningStoneProducts(BlockBehaviour.Properties.of().sound(SoundType.GRAVEL).strength(0.5F).noCollision(), "wet_pourstone", POURSTONE.block, RUINED_WET_POURSTONE.block, 10, new ColorRGBA(0xFF9E6E3B));
+	public static final ReducedDryingRuiningStoneProducts WET_POURSTONE = new ReducedDryingRuiningStoneProducts(BlockBehaviour.Properties.of().sound(BlockSoundSets.GRAVEL).strength(0.5F).noCollision(), "wet_pourstone", POURSTONE.block, RUINED_WET_POURSTONE.block, 10, new ColorRGBA(0xFF9E6E3B));
 	@DataGenBlock(itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK, rotation = DataGenBlockRotation.RANDOM_ROTATION_X, blockTags = { DataGenBlockTag.PICKAXE_MINEABLE, DataGenBlockTag.DEAD_BUSH_SUBSTRATE, DataGenBlockTag.BUSH_PLACEABLE, DataGenBlockTag.ARID_PLANT_PLACEABLE })
-	public static final Block DESERT_LOAM = createBlock("desert_loam", BlockBehaviour.Properties.of().sound(SoundType.GRAVEL).strength(0.5F));
+	public static final Block DESERT_LOAM = createBlock("desert_loam", BlockBehaviour.Properties.of().sound(BlockSoundSets.GRAVEL).strength(0.5F));
 
 	/// PLANTS
 	//TODO: vaporator mushroom colony & molo shrub
@@ -146,18 +146,18 @@ public class GalaxiesBlocks
 	@ServerBlockRegistryData(fireBurn = 60, fireSpread = 100)
 	@ClientBlockRegistryData(renderLayer = BlockRenderLayer.CUTOUT_MIPPED)
 	@DataGenBlock(model = DataGenBlockModel.CROP_AGE_2, itemGroup = DataGenItemGroup.NONE, addItemTranslation = false)
-	public static final ChasukaCrop CHASUKA = Registrar.blockWithoutItem(Galaxies.id("chasuka"), ChasukaCrop::new, BlockBehaviour.Properties.of().noCollision().randomTicks().instabreak().sound(SoundType.CROP));
+	public static final ChasukaCrop CHASUKA = Registrar.blockWithoutItem(Galaxies.id("chasuka"), ChasukaCrop::new, BlockBehaviour.Properties.of().noCollision().randomTicks().instabreak().sound(BlockSoundSets.CROP));
 	@ServerBlockRegistryData(fireBurn = 60, fireSpread = 100)
 	@ClientBlockRegistryData(renderLayer = BlockRenderLayer.CUTOUT_MIPPED)
 	@DataGenBlock(model = DataGenBlockModel.CROSS_AGE_3, itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK)
-	public static final HkakBushBlock HKAK_BUSH = Registrar.block(Galaxies.id("hkak_bush"), HkakBushBlock::new, BlockBehaviour.Properties.of().noCollision().randomTicks().instabreak().sound(SoundType.CROP));
+	public static final HkakBushBlock HKAK_BUSH = Registrar.block(Galaxies.id("hkak_bush"), HkakBushBlock::new, BlockBehaviour.Properties.of().noCollision().randomTicks().instabreak().sound(BlockSoundSets.CROP));
 	@ServerBlockRegistryData(fireBurn = 60, fireSpread = 100)
 	@ClientBlockRegistryData(renderLayer = BlockRenderLayer.CUTOUT_MIPPED)
 	@DataGenBlock(model = DataGenBlockModel.CROSS_AGE_3_BLOOMING, itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK)
-	public static final MoloShrubBlock MOLO_SHRUB = Registrar.block(Galaxies.id("molo_shrub"), MoloShrubBlock::new, BlockBehaviour.Properties.of().noCollision().randomTicks().instabreak().sound(SoundType.CROP));
+	public static final MoloShrubBlock MOLO_SHRUB = Registrar.block(Galaxies.id("molo_shrub"), MoloShrubBlock::new, BlockBehaviour.Properties.of().noCollision().randomTicks().instabreak().sound(BlockSoundSets.CROP));
 	@ClientBlockRegistryData(renderLayer = BlockRenderLayer.CUTOUT_MIPPED)
 	@DataGenBlock(model = DataGenBlockModel.CROSS, itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK)
-	public static final VaporatorMushroomBlock VAPORATOR_MUSHROOM_COLONY = Registrar.block(Galaxies.id("vaporator_mushroom_colony"), VaporatorMushroomBlock::new, BlockBehaviour.Properties.of().noCollision().instabreak().sound(SoundType.GRASS));
+	public static final VaporatorMushroomBlock VAPORATOR_MUSHROOM_COLONY = Registrar.block(Galaxies.id("vaporator_mushroom_colony"), VaporatorMushroomBlock::new, BlockBehaviour.Properties.of().noCollision().instabreak().sound(BlockSoundSets.GRASS));
 
 	/// Tree
 
@@ -181,7 +181,7 @@ public class GalaxiesBlocks
 	public static final RotatedPillarBlock MOSSY_SEQUOIA_LOG = createLogBlock("mossy_sequoia_log", MapColor.WOOD, MapColor.COLOR_BROWN);
 	@DataGenBlock
 	@ServerBlockRegistryData(fireBurn = 5, fireSpread = 20)
-	public static final WoodProducts SEQUOIA_PRODUCTS = new WoodProducts("sequoia", BlockBehaviour.Properties.of().strength(2.0F, 3.0F).sound(SoundType.WOOD));
+	public static final WoodProducts SEQUOIA_PRODUCTS = new WoodProducts("sequoia", BlockBehaviour.Properties.of().strength(2.0F, 3.0F).sound(BlockSoundSets.WOOD));
 	@ServerBlockRegistryData(fireBurn = 30, fireSpread = 60)
 	@ClientBlockRegistryData(renderLayer = BlockRenderLayer.CUTOUT_MIPPED)
 	@DataGenBlock(model = DataGenBlockModel.JAPOR_LEAVES, itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK, blockTags = { DataGenBlockTag.LEAVES, DataGenBlockTag.SHEARS_MINEABLE }, itemTags = { DataGenItemTag.LEAVES })
@@ -194,7 +194,7 @@ public class GalaxiesBlocks
 	public static final RotatedPillarBlock JAPOR_LOG = createLogBlock("japor_log", MapColor.WOOD, MapColor.COLOR_BROWN);
 	@ServerBlockRegistryData(fireBurn = 5, fireSpread = 20)
 	@DataGenBlock
-	public static final WoodProducts JAPOR_PRODUCTS = new WoodProducts("japor", BlockBehaviour.Properties.of().strength(2.0F, 3.0F).sound(SoundType.WOOD));
+	public static final WoodProducts JAPOR_PRODUCTS = new WoodProducts("japor", BlockBehaviour.Properties.of().strength(2.0F, 3.0F).sound(BlockSoundSets.WOOD));
 
 	@ServerBlockRegistryData(fireBurn = 5, fireSpread = 5)
 	@DataGenBlock(model = DataGenBlockModel.NONE, itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK)
@@ -208,55 +208,55 @@ public class GalaxiesBlocks
 	@DataGenBlock(itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK, blockTags = {DataGenBlockTag.ORES, DataGenBlockTag.ORES_REPLACING_STONE, DataGenBlockTag.PICKAXE_MINEABLE})
 	public static final Block BESKAR_ORE = createBlock("beskar_ore", BlockBehaviour.Properties.of().strength(5.0F).requiresCorrectToolForDrops());
 	@DataGenBlock
-	public static final Block BESKAR_BLOCK = createBlock("beskar_block", BlockBehaviour.Properties.of().sound(SoundType.COPPER).strength(5.0F).requiresCorrectToolForDrops());
+	public static final Block BESKAR_BLOCK = createBlock("beskar_block", BlockBehaviour.Properties.of().sound(BlockSoundSets.COPPER).strength(5.0F).requiresCorrectToolForDrops());
 
 	@DataGenBlock(itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK, blockTags = {DataGenBlockTag.ORES, DataGenBlockTag.ORES_REPLACING_STONE, DataGenBlockTag.PICKAXE_MINEABLE})
 	public static final Block CHROMIUM_ORE = createBlock("chromium_ore", BlockBehaviour.Properties.of().strength(3.0F).requiresCorrectToolForDrops());
 	@DataGenBlock
-	public static final Block CHROMIUM_BLOCK = createBlock("chromium_block", BlockBehaviour.Properties.of().sound(SoundType.COPPER).strength(3.0F).requiresCorrectToolForDrops());
+	public static final Block CHROMIUM_BLOCK = createBlock("chromium_block", BlockBehaviour.Properties.of().sound(BlockSoundSets.COPPER).strength(3.0F).requiresCorrectToolForDrops());
 	@DataGenBlock(itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK, blockTags = {DataGenBlockTag.ORES, DataGenBlockTag.ORES_REPLACING_STONE, DataGenBlockTag.PICKAXE_MINEABLE})
 	public static final Block CORTOSIS_ORE = createBlock("cortosis_ore", BlockBehaviour.Properties.of().strength(5.0F).requiresCorrectToolForDrops());
 	@DataGenBlock
-	public static final Block CORTOSIS_BLOCK = createBlock("cortosis_block", BlockBehaviour.Properties.of().sound(SoundType.METAL).strength(5.0F).requiresCorrectToolForDrops());
+	public static final Block CORTOSIS_BLOCK = createBlock("cortosis_block", BlockBehaviour.Properties.of().sound(BlockSoundSets.METAL).strength(5.0F).requiresCorrectToolForDrops());
 	@DataGenBlock(itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK, blockTags = {DataGenBlockTag.ORES, DataGenBlockTag.ORES_REPLACING_STONE, DataGenBlockTag.PICKAXE_MINEABLE})
 	public static final Block DESH_ORE = createBlock("desh_ore", BlockBehaviour.Properties.of().strength(3.0F).requiresCorrectToolForDrops());
 	@DataGenBlock
-	public static final Block DESH_BLOCK = createBlock("desh_block", BlockBehaviour.Properties.of().sound(SoundType.COPPER).strength(3.0F).requiresCorrectToolForDrops());
+	public static final Block DESH_BLOCK = createBlock("desh_block", BlockBehaviour.Properties.of().sound(BlockSoundSets.COPPER).strength(3.0F).requiresCorrectToolForDrops());
 	@DataGenBlock(itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK, blockTags = {DataGenBlockTag.ORES, DataGenBlockTag.ORES_REPLACING_STONE, DataGenBlockTag.PICKAXE_MINEABLE})
 	public static final Block DIATIUM_ORE = createBlock("diatium_ore", BlockBehaviour.Properties.of().strength(5.0F).requiresCorrectToolForDrops());
 	@DataGenBlock(blockTags = DataGenBlockTag.BLASTER_REFLECT)
-	public static final Block DIATIUM_BLOCK = createBlock("diatium_block", BlockBehaviour.Properties.of().sound(SoundType.METAL).strength(5.0F).requiresCorrectToolForDrops());
+	public static final Block DIATIUM_BLOCK = createBlock("diatium_block", BlockBehaviour.Properties.of().sound(BlockSoundSets.METAL).strength(5.0F).requiresCorrectToolForDrops());
 	@DataGenBlock(itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK, blockTags = {DataGenBlockTag.ORES, DataGenBlockTag.ORES_REPLACING_STONE, DataGenBlockTag.PICKAXE_MINEABLE})
 	public static final Block IONITE_ORE = createBlock("ionite_ore", BlockBehaviour.Properties.of().strength(5.0F).requiresCorrectToolForDrops());
 	@DataGenBlock
-	public static final Block IONITE_BLOCK = createBlock("ionite_block", BlockBehaviour.Properties.of().sound(SoundType.METAL).strength(5.0F).lightLevel(value -> 3).requiresCorrectToolForDrops());
+	public static final Block IONITE_BLOCK = createBlock("ionite_block", BlockBehaviour.Properties.of().sound(BlockSoundSets.METAL).strength(5.0F).lightLevel(value -> 3).requiresCorrectToolForDrops());
 	@DataGenBlock(itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK, blockTags = {DataGenBlockTag.ORES, DataGenBlockTag.ORES_REPLACING_STONE, DataGenBlockTag.PICKAXE_MINEABLE})
 	public static final Block LOMMITE_ORE = createBlock("lommite_ore", BlockBehaviour.Properties.of().strength(3.0F).requiresCorrectToolForDrops());
 	@DataGenBlock
-	public static final Block LOMMITE_BLOCK = createBlock("lommite_block", BlockBehaviour.Properties.of().sound(SoundType.COPPER).strength(5.0F).requiresCorrectToolForDrops());
+	public static final Block LOMMITE_BLOCK = createBlock("lommite_block", BlockBehaviour.Properties.of().sound(BlockSoundSets.COPPER).strength(5.0F).requiresCorrectToolForDrops());
 	@DataGenBlock(itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK, blockTags = {DataGenBlockTag.ORES, DataGenBlockTag.ORES_REPLACING_STONE, DataGenBlockTag.PICKAXE_MINEABLE})
 	public static final Block TITANIUM_ORE = createBlock("titanium_ore", BlockBehaviour.Properties.of().strength(4.0F).requiresCorrectToolForDrops());
 	@DataGenBlock
-	public static final Block TITANIUM_BLOCK = createBlock("titanium_block", BlockBehaviour.Properties.of().sound(SoundType.COPPER).strength(5.0F).requiresCorrectToolForDrops());
+	public static final Block TITANIUM_BLOCK = createBlock("titanium_block", BlockBehaviour.Properties.of().sound(BlockSoundSets.COPPER).strength(5.0F).requiresCorrectToolForDrops());
 	@DataGenBlock(itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK, blockTags = {DataGenBlockTag.ORES, DataGenBlockTag.ORES_REPLACING_STONE, DataGenBlockTag.PICKAXE_MINEABLE})
 	public static final Block ZERSIUM_ORE = createBlock("zersium_ore", BlockBehaviour.Properties.of().strength(3.0F).requiresCorrectToolForDrops());
 	@DataGenBlock
-	public static final Block ZERSIUM_BLOCK = createBlock("zersium_block", BlockBehaviour.Properties.of().sound(SoundType.COPPER).strength(5.0F).requiresCorrectToolForDrops());
+	public static final Block ZERSIUM_BLOCK = createBlock("zersium_block", BlockBehaviour.Properties.of().sound(BlockSoundSets.COPPER).strength(5.0F).requiresCorrectToolForDrops());
 	@DataGenBlock(itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK, blockTags = {DataGenBlockTag.ORES, DataGenBlockTag.ORES_REPLACING_STONE, DataGenBlockTag.PICKAXE_MINEABLE})
 	public static final Block THORILIDE_ORE = createBlock("thorilide_ore", BlockBehaviour.Properties.of().strength(3.0F).requiresCorrectToolForDrops());
 	@DataGenBlock
-	public static final Block THORILIDE_BLOCK = createBlock("thorilide_block", BlockBehaviour.Properties.of().sound(SoundType.COPPER).strength(5.0F).requiresCorrectToolForDrops());
+	public static final Block THORILIDE_BLOCK = createBlock("thorilide_block", BlockBehaviour.Properties.of().sound(BlockSoundSets.COPPER).strength(5.0F).requiresCorrectToolForDrops());
 	@DataGenBlock(itemGroup = DataGenItemGroup.WORLD_GEN_BLOCK, blockTags = {DataGenBlockTag.ORES, DataGenBlockTag.ORES_REPLACING_STONE, DataGenBlockTag.PICKAXE_MINEABLE})
 	public static final Block HELICITE_ORE = createBlock("helicite_ore", BlockBehaviour.Properties.of().strength(3.0F).requiresCorrectToolForDrops());
 	@DataGenBlock
-	public static final Block HELICITE_BLOCK = createBlock("helicite_block", BlockBehaviour.Properties.of().sound(SoundType.METAL).strength(5.0F).requiresCorrectToolForDrops());
+	public static final Block HELICITE_BLOCK = createBlock("helicite_block", BlockBehaviour.Properties.of().sound(BlockSoundSets.METAL).strength(5.0F).requiresCorrectToolForDrops());
 
 	/// COMPOSITE
 
 	@DataGenBlock
-	public static final Block DURASTEEL_BLOCK = createBlock("durasteel_block", BlockBehaviour.Properties.of().sound(SoundType.COPPER).strength(5.0F).requiresCorrectToolForDrops());
+	public static final Block DURASTEEL_BLOCK = createBlock("durasteel_block", BlockBehaviour.Properties.of().sound(BlockSoundSets.COPPER).strength(5.0F).requiresCorrectToolForDrops());
 	@DataGenBlock(model = DataGenBlockModel.CONNECTING_CUBE)
-	public static final SelfConnectingBlock PLASTEEL_BLOCK = Registrar.block(Galaxies.id("plasteel_block"), SelfConnectingBlock::new, BlockBehaviour.Properties.of().sound(SoundType.COPPER).strength(5.0F).requiresCorrectToolForDrops());
+	public static final SelfConnectingBlock PLASTEEL_BLOCK = Registrar.block(Galaxies.id("plasteel_block"), SelfConnectingBlock::new, BlockBehaviour.Properties.of().sound(BlockSoundSets.COPPER).strength(5.0F).requiresCorrectToolForDrops());
 
 	/// GLASS
 
@@ -314,9 +314,9 @@ public class GalaxiesBlocks
 
 	/// PANEL
 
-	private static final BlockBehaviour.Properties IMPERIAL_PANEL_SETTINGS = BlockBehaviour.Properties.of().sound(SoundType.COPPER).strength(1.5F).requiresCorrectToolForDrops();
+	private static final BlockBehaviour.Properties IMPERIAL_PANEL_SETTINGS = BlockBehaviour.Properties.of().sound(BlockSoundSets.COPPER).strength(1.5F).requiresCorrectToolForDrops();
 	@DataGenBlock(model = DataGenBlockModel.CONNECTING_CUBE)
-	public static final SelfConnectingBlock RUSTED_METAL = createSelfConnectingBlock("rusted_metal", BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).sound(SoundType.COPPER).strength(1.5F).requiresCorrectToolForDrops());
+	public static final SelfConnectingBlock RUSTED_METAL = createSelfConnectingBlock("rusted_metal", BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).sound(BlockSoundSets.COPPER).strength(1.5F).requiresCorrectToolForDrops());
 	// TODO: Implement "imperial cutout" blocks
 	@DataGenBlock
 	public static final StoneProducts BLACK_IMPERIAL_PANEL_BLANK = new StoneProducts(IMPERIAL_PANEL_SETTINGS, "black_imperial_panel_blank");
@@ -492,7 +492,7 @@ public class GalaxiesBlocks
 
 	/// CRATES
 	public static final VoxelShape CRATE_SHAPE = VoxelShapeUtil.getCenteredCube(14, 16);
-	public static final BlockBehaviour.Properties CORRUGATED_CRATE_SETTINGS = BlockBehaviour.Properties.of().sound(SoundType.METAL).noOcclusion().strength(2.5F);
+	public static final BlockBehaviour.Properties CORRUGATED_CRATE_SETTINGS = BlockBehaviour.Properties.of().sound(BlockSoundSets.METAL).noOcclusion().strength(2.5F);
 
 	@DataGenBlock(model = DataGenBlockModel.TEMPLATE, templateModelData =
 	@DataGenBlock.TemplateModelData(
@@ -526,23 +526,23 @@ public class GalaxiesBlocks
 	/// LIGHTS
 
 	@DataGenBlock(model = DataGenBlockModel.ROTATING_PLAIN)
-	public static final Block BLACK_HANGAR_LIGHT = Registrar.block(Galaxies.id("black_hangar_light"), properties -> new WaterloggableRotatingBlockWithBounds(VoxelShapeUtil.getCentered(16, 14, 8f), WaterloggableRotatingBlockWithBounds.Substrate.NONE, properties),  BlockBehaviour.Properties.of().sound(SoundType.METAL).noCollision().lightLevel(value -> 15).strength(0.5F).noOcclusion());
+	public static final Block BLACK_HANGAR_LIGHT = Registrar.block(Galaxies.id("black_hangar_light"), properties -> new WaterloggableRotatingBlockWithBounds(VoxelShapeUtil.getCentered(16, 14, 8f), WaterloggableRotatingBlockWithBounds.Substrate.NONE, properties),  BlockBehaviour.Properties.of().sound(BlockSoundSets.METAL).noCollision().lightLevel(value -> 15).strength(0.5F).noOcclusion());
 	@DataGenBlock(model = DataGenBlockModel.ROTATING_PLAIN)
-	public static final Block YELLOW_HANGAR_LIGHT = Registrar.block(Galaxies.id("yellow_hangar_light"), properties -> new WaterloggableRotatingBlockWithBounds(VoxelShapeUtil.getCentered(16, 14, 8f), WaterloggableRotatingBlockWithBounds.Substrate.NONE, properties),  BlockBehaviour.Properties.of().sound(SoundType.METAL).noCollision().lightLevel(value -> 15).strength(0.5F).noOcclusion());
+	public static final Block YELLOW_HANGAR_LIGHT = Registrar.block(Galaxies.id("yellow_hangar_light"), properties -> new WaterloggableRotatingBlockWithBounds(VoxelShapeUtil.getCentered(16, 14, 8f), WaterloggableRotatingBlockWithBounds.Substrate.NONE, properties),  BlockBehaviour.Properties.of().sound(BlockSoundSets.METAL).noCollision().lightLevel(value -> 15).strength(0.5F).noOcclusion());
 	@DataGenBlock(model = DataGenBlockModel.ROTATING_PLAIN)
-	public static final Block TALL_LAMP = Registrar.block(Galaxies.id("tall_lamp"), properties -> new WaterloggableRotatingBlockWithBounds(VoxelShapeUtil.getCentered(6, 6, 24), WaterloggableRotatingBlockWithBounds.Substrate.NONE, properties), BlockBehaviour.Properties.of().sound(SoundType.METAL).lightLevel(value -> 15).strength(0.5F).noOcclusion());
+	public static final Block TALL_LAMP = Registrar.block(Galaxies.id("tall_lamp"), properties -> new WaterloggableRotatingBlockWithBounds(VoxelShapeUtil.getCentered(6, 6, 24), WaterloggableRotatingBlockWithBounds.Substrate.NONE, properties), BlockBehaviour.Properties.of().sound(BlockSoundSets.METAL).lightLevel(value -> 15).strength(0.5F).noOcclusion());
 	@DataGenBlock(model = DataGenBlockModel.ROTATING_CLUSTER_3)
-	public static final Block CLUSTER_LIGHT = Registrar.block(Galaxies.id("wall_cluster_light"), properties -> new ClusterLightBlock(WaterloggableRotatingBlockWithBounds.Substrate.NONE, properties), BlockBehaviour.Properties.of().sound(SoundType.METAL).noOcclusion().lightLevel(value -> 15).strength(0.5f));
+	public static final Block CLUSTER_LIGHT = Registrar.block(Galaxies.id("wall_cluster_light"), properties -> new ClusterLightBlock(WaterloggableRotatingBlockWithBounds.Substrate.NONE, properties), BlockBehaviour.Properties.of().sound(BlockSoundSets.METAL).noOcclusion().lightLevel(value -> 15).strength(0.5f));
 
 	/// MACHINES
 
 	@DataGenBlock(model = DataGenBlockModel.ROTATING_PLAIN)
-	public static final Block ELECTROSTATIC_REPELLER = Registrar.block(Galaxies.id("electrostatic_repeller"), properties -> new RepellerBlock(Shapes.box(0, 3f / 16, 2.5f / 16, 1 / 16f, 14f / 16, 13.5f / 16), WaterloggableRotatingBlockWithBounds.Substrate.NONE, properties), BlockBehaviour.Properties.of().randomTicks().sound(SoundType.COPPER).strength(0.5F).noOcclusion().requiresCorrectToolForDrops());
+	public static final Block ELECTROSTATIC_REPELLER = Registrar.block(Galaxies.id("electrostatic_repeller"), properties -> new RepellerBlock(Shapes.box(0, 3f / 16, 2.5f / 16, 1 / 16f, 14f / 16, 13.5f / 16), WaterloggableRotatingBlockWithBounds.Substrate.NONE, properties), BlockBehaviour.Properties.of().randomTicks().sound(BlockSoundSets.COPPER).strength(0.5F).noOcclusion().requiresCorrectToolForDrops());
 
 	/// TANK
 
 	@DataGenBlock(model = DataGenBlockModel.ROTATING_PLAIN)
-	public static final Block FUSION_FUEL_TANK = Registrar.block(Galaxies.id("fusion_fuel_tank"), WaterloggableRotatingBlock::new, BlockBehaviour.Properties.of().sound(SoundType.COPPER).noOcclusion().strength(3.5F).requiresCorrectToolForDrops());
+	public static final Block FUSION_FUEL_TANK = Registrar.block(Galaxies.id("fusion_fuel_tank"), WaterloggableRotatingBlock::new, BlockBehaviour.Properties.of().sound(BlockSoundSets.COPPER).noOcclusion().strength(3.5F).requiresCorrectToolForDrops());
 
 
 	private static Block createBlock(String key, BlockBehaviour.Properties settings)
@@ -551,12 +551,12 @@ public class GalaxiesBlocks
 	}
 	private static RotatedPillarBlock createLogBlock(String key, MapColor topMapColor, MapColor sideMapColor)
 	{
-		return Registrar.block(Galaxies.id(key), RotatedPillarBlock::new, BlockBehaviour.Properties.of().mapColor(blockState -> blockState.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y ? topMapColor : sideMapColor).strength(2.0F).sound(SoundType.WOOD));
+		return Registrar.block(Galaxies.id(key), RotatedPillarBlock::new, BlockBehaviour.Properties.of().mapColor(blockState -> blockState.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y ? topMapColor : sideMapColor).strength(2.0F).sound(BlockSoundSets.WOOD));
 	}
 
 	private static AridPlant createAridPlantBlock(String key)
 	{
-		return Registrar.block(Galaxies.id(key), AridPlant::new, BlockBehaviour.Properties.of().noCollision().instabreak().offsetType(BlockBehaviour.OffsetType.XZ).sound(SoundType.GRASS));
+		return Registrar.block(Galaxies.id(key), AridPlant::new, BlockBehaviour.Properties.of().noCollision().instabreak().offsetType(BlockBehaviour.OffsetType.XZ).sound(BlockSoundSets.GRASS));
 	}
 
 	private static RotatedPillarBlock createWoodBlock(String key, MapColor mapColor)
@@ -565,7 +565,7 @@ public class GalaxiesBlocks
 	}
 	private static LeavesBlock createLeavesBlock(String key)
 	{
-		return Registrar.block(Galaxies.id(key), settings -> new TintedParticleLeavesBlock(0.01F, settings), BlockBehaviour.Properties.of().strength(0.2F).sound(SoundType.GRASS).noOcclusion().isSuffocating(BlockUtil::never).isViewBlocking(BlockUtil::never));
+		return Registrar.block(Galaxies.id(key), settings -> new TintedParticleLeavesBlock(0.01F, settings), BlockBehaviour.Properties.of().strength(0.2F).sound(BlockSoundSets.GRASS).noOcclusion().isSuffocating(BlockUtil::never).isViewBlocking(BlockUtil::never));
 	}
 	private static AccumulatingBlock createAccumulatingBlock(String key, BlockBehaviour.Properties settings, Block fullBlock){
 		return Registrar.block(Galaxies.id(key), blockSettings -> new AccumulatingBlock(settings, fullBlock::getStateForPlacement), settings);
@@ -573,7 +573,7 @@ public class GalaxiesBlocks
 
 	private static BushLeavesBlock createBushLeavesBlock(String key)
 	{
-		return Registrar.block(Galaxies.id(key), settings -> new BushLeavesBlock(8, 3, settings), BlockBehaviour.Properties.of().strength(0.2F).sound(SoundType.GRASS).noCollision().pushReaction(PushReaction.POPPED));
+		return Registrar.block(Galaxies.id(key), settings -> new BushLeavesBlock(8, 3, settings), BlockBehaviour.Properties.of().strength(0.2F).sound(BlockSoundSets.GRASS).noCollision().pushReaction(PushReaction.POPPED));
 	}
 	private static InteractableInvertedLampBlock createLightingPanelBlock(String key, int luminosity)
 	{
@@ -627,17 +627,17 @@ public class GalaxiesBlocks
 
 	private static SelfConnectingGlassBlock createSelfConnectingGlass(String key)
 	{
-		return Registrar.block(Galaxies.id(key), SelfConnectingGlassBlock::new, BlockBehaviour.Properties.of().strength(0.3F).sound(SoundType.GLASS).noOcclusion().isValidSpawn(BlockUtil::never).isRedstoneConductor(BlockUtil::never).isSuffocating(BlockUtil::never).isViewBlocking(BlockUtil::never));
+		return Registrar.block(Galaxies.id(key), SelfConnectingGlassBlock::new, BlockBehaviour.Properties.of().strength(0.3F).sound(BlockSoundSets.GLASS).noOcclusion().isValidSpawn(BlockUtil::never).isRedstoneConductor(BlockUtil::never).isSuffocating(BlockUtil::never).isViewBlocking(BlockUtil::never));
 	}
 
 	private static SelfConnectingStainedGlassBlock createSelfConnectingStainedGlass(String key, DyeColor color)
 	{
-		return Registrar.block(Galaxies.id(key), settings -> new SelfConnectingStainedGlassBlock(color, settings), BlockBehaviour.Properties.of().strength(0.3F).sound(SoundType.GLASS).noOcclusion().isValidSpawn(BlockUtil::never).isRedstoneConductor(BlockUtil::never).isSuffocating(BlockUtil::never).isViewBlocking(BlockUtil::never));
+		return Registrar.block(Galaxies.id(key), settings -> new SelfConnectingStainedGlassBlock(color, settings), BlockBehaviour.Properties.of().strength(0.3F).sound(BlockSoundSets.GLASS).noOcclusion().isValidSpawn(BlockUtil::never).isRedstoneConductor(BlockUtil::never).isSuffocating(BlockUtil::never).isViewBlocking(BlockUtil::never));
 	}
 
 	private static Block createPanel(String key, MapColor topMapColor)
 	{
-		return createBlock(key, BlockBehaviour.Properties.of().strength(1.5F).requiresCorrectToolForDrops().sound(SoundType.COPPER).mapColor(topMapColor));
+		return createBlock(key, BlockBehaviour.Properties.of().strength(1.5F).requiresCorrectToolForDrops().sound(BlockSoundSets.COPPER).mapColor(topMapColor));
 	}
 	public static void register()
 	{

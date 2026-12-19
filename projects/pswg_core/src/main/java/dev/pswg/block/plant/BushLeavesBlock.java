@@ -13,7 +13,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.sounds.AmbientLeavesBlockSoundPlayer;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -21,6 +20,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import java.util.Optional;
 import org.jetbrains.annotations.Nullable;
 
 public class BushLeavesBlock extends LeavesBlock
@@ -42,7 +42,7 @@ public class BushLeavesBlock extends LeavesBlock
 
 	public BushLeavesBlock(int height, int xzOffset, BlockBehaviour.Properties settings)
 	{
-		super(AmbientLeavesBlockSoundPlayer.noAmbientSound(), settings);
+		super(Optional.empty(), settings);
 		this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.UP));
 		this.height = height;
 		this.xzOffset = xzOffset;

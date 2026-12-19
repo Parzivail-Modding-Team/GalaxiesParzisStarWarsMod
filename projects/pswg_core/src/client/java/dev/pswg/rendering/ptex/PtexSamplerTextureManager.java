@@ -5,15 +5,18 @@ import com.mojang.blaze3d.platform.NativeImage;
 import dev.pswg.Galaxies;
 import dev.pswg.data.RegisterableResourceReloader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.TextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 import java.io.FileNotFoundException;
+import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -163,6 +166,7 @@ public final class PtexSamplerTextureManager implements ResourceManagerReloadLis
 		for (var entry : _textures.values())
 		{
 			textureManager.release(entry._runtimeIdentifier);
+			entry._provider.close();
 		}
 
 		_textures.clear();
@@ -196,7 +200,7 @@ public final class PtexSamplerTextureManager implements ResourceManagerReloadLis
 				generation
 		);
 
-		minecraft.getTextureManager().register(runtimeIdentifier, new DynamicTexture(runtimeIdentifier::toString, createPlaceholderImage()));
+		minecraft.getTextureManager().registerProvider(runtimeIdentifier, runtimeTexture._provider);
 
 		asyncTexture
 				.getFuture()
@@ -241,39 +245,9 @@ public final class PtexSamplerTextureManager implements ResourceManagerReloadLis
 			return;
 		}
 
-		var textureManager = Minecraft.getInstance().getTextureManager();
-		var texture = textureManager.getTexture(runtimeIdentifier);
-
-		if (texture instanceof DynamicTexture dynamicTexture)
-		{
-			var existingPixels = dynamicTexture.getPixels();
-			if (existingPixels.getWidth() != image.getWidth() || existingPixels.getHeight() != image.getHeight())
-			{
-				LOGGER.debug(
-						"Replacing runtime sampler texture {} from {}x{} to {}x{}",
-						runtimeIdentifier,
-						existingPixels.getWidth(),
-						existingPixels.getHeight(),
-						image.getWidth(),
-						image.getHeight()
-				);
-				textureManager.register(runtimeIdentifier, new DynamicTexture(runtimeIdentifier::toString, copyImage(image)));
-				runtimeTexture._ready = true;
-				LOGGER.debug("Runtime sampler texture {} is now ready", runtimeIdentifier);
-				return;
-			}
-
-			dynamicTexture.setPixels(copyImage(image));
-			dynamicTexture.upload();
-			runtimeTexture._ready = true;
-			LOGGER.debug("Updated runtime sampler texture {} in place", runtimeIdentifier);
-			return;
-		}
-
-		LOGGER.debug("Replacing missing/non-dynamic runtime texture registration for {}", runtimeIdentifier);
-		textureManager.register(runtimeIdentifier, new DynamicTexture(runtimeIdentifier::toString, copyImage(image)));
-		runtimeTexture._ready = true;
-		LOGGER.debug("Runtime sampler texture {} is now ready", runtimeIdentifier);
+		runtimeTexture._provider.replaceImage(copyImage(image));
+		Minecraft.getInstance().getTextureManager().registerProvider(runtimeIdentifier, runtimeTexture._provider);
+		LOGGER.debug("Runtime sampler texture {} is now ready at {}x{}", runtimeIdentifier, image.getWidth(), image.getHeight());
 	}
 
 	/**
@@ -281,7 +255,7 @@ public final class PtexSamplerTextureManager implements ResourceManagerReloadLis
 	 *
 	 * @param textureSpec The immutable texture graph.
 	 *
-	 * @return The runtime texture identifier used by {@link DynamicTexture}.
+	 * @return The runtime texture identifier used by the texture manager.
 	 */
 	private static Identifier createRuntimeIdentifier(PtexTextureSpec textureSpec)
 	{
@@ -414,10 +388,9 @@ public final class PtexSamplerTextureManager implements ResourceManagerReloadLis
 		private final int _generation;
 
 		/**
-		 * Whether the runtime texture contains a generated image instead of the
-		 * initial unresolved placeholder.
+		 * Holds the latest CPU image so Minecraft can recreate the sampler after reload.
 		 */
-		private volatile boolean _ready;
+		private final PtexTextureProvider _provider;
 
 		/**
 		 * Creates a new runtime texture entry.
@@ -429,6 +402,71 @@ public final class PtexSamplerTextureManager implements ResourceManagerReloadLis
 		{
 			_runtimeIdentifier = runtimeIdentifier;
 			_generation = generation;
+			_provider = new PtexTextureProvider();
+		}
+	}
+
+	/**
+	 * Adapts generated images to Minecraft's reloadable texture-provider lifecycle.
+	 */
+	private static final class PtexTextureProvider implements TextureProvider<PtexTextureProvider.ImageState, TextureResources>, AutoCloseable
+	{
+		private @Nullable NativeImage _image;
+
+		@Override
+		public ImageState prepareState(ResourceManager resourceManager, Identifier identifier)
+		{
+			return missingState();
+		}
+
+		@Override
+		public synchronized ImageState missingState()
+		{
+			// A reload worker can arrive after this provider was released.
+			return new ImageState(_image == null ? createPlaceholderImage() : copyImage(_image));
+		}
+
+		@Override
+		public TextureResources createTexture(ImageState state, Identifier identifier)
+		{
+			return TextureResources.from2dImage(identifier::toString, state.image());
+		}
+
+		@Override
+		public void dumpContents(Identifier identifier, Path outputDirectory, TextureResources texture)
+		{
+			texture.dumpContents(identifier, outputDirectory);
+		}
+
+		@Override
+		public void releaseTexture(TextureResources texture)
+		{
+			texture.close();
+		}
+
+		private synchronized void replaceImage(NativeImage image)
+		{
+			close();
+			_image = image;
+		}
+
+		@Override
+		public synchronized void close()
+		{
+			if (_image != null)
+			{
+				_image.close();
+				_image = null;
+			}
+		}
+
+		private record ImageState(NativeImage image) implements TextureProvider.IntermediaryResources
+		{
+			@Override
+			public void close()
+			{
+				image.close();
+			}
 		}
 	}
 

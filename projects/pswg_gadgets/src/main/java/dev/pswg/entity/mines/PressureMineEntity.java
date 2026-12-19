@@ -6,6 +6,7 @@ import dev.pswg.container.GalaxiesParticleTypes;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -212,10 +213,10 @@ public class PressureMineEntity extends Entity implements TraceableEntity
 	}
 
 	@Override
-	protected void onInsideBlock(BlockState state)
+	protected void onInsideBlock(BlockState state, BooleanSupplier centerInsideBlock)
 	{
 		inBlockState = state;
-		super.onInsideBlock(state);
+		super.onInsideBlock(state, centerInsideBlock);
 	}
 
 	@Override

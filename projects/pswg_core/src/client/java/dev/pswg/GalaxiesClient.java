@@ -26,12 +26,13 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.SpriteSourceRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.color.item.ItemTintSources;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.core.Registry;
+import net.minecraft.core.WritableRegistry;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -127,14 +128,14 @@ public class GalaxiesClient implements ClientModInitializer
 		});
 
 		// Atlas sources prepare images before the model plugin bakes geometry.
-		SpriteSourceRegistry.register(Galaxies.id("ptex"), PtexSpriteSource.CODEC);
+		Registry.register(BuiltInClientRegistries.SPRITE_SOURCE_TYPE, Galaxies.id("ptex"), PtexSpriteSource.CODEC);
 		G3dClientModels.register();
 
 		// Register runtime texture services
 		PtexTextures.LOADER.register();
 
 		//Register tints
-		ItemTintSources.ID_MAPPER.put(Galaxies.id("drink"), GalaxiesDrinkTintSource.CODEC);
+		Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, Galaxies.id("drink"), GalaxiesDrinkTintSource.CODEC);
 
 		// Register particles
 		ParticleProviderRegistry.getInstance().register(GalaxiesParticleTypes.SMALL_FLASH_PARTICLE, SmallFlashParticle.Factory::new);
@@ -142,7 +143,11 @@ public class GalaxiesClient implements ClientModInitializer
 		ParticleProviderRegistry.getInstance().register(GalaxiesParticleTypes.SHORT_FLAME_PARTICLE, ShortFlameParticle.Factory::new);
 		ParticleProviderRegistry.getInstance().register(GalaxiesParticleTypes.SMALL_SHORT_FLAME_PARTICLE, ShortFlameParticle.SmallFactory::new);
 
-		MenuScreens.register(GalaxiesScreenHandlerTypes.CORRUGATED, CrateGenericSmallScreen::new);
+		MenuScreens.register(
+				(WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>)BuiltInClientRegistries.MENU_SCREEN,
+				GalaxiesScreenHandlerTypes.CORRUGATED,
+				CrateGenericSmallScreen::new
+		);
 
 		RecoilClient.register();
 		GameTimeClient.register();
@@ -298,6 +303,84 @@ public class GalaxiesClient implements ClientModInitializer
 				GalaxiesItems.IMPERIAL_PILOT_COLD_HELMET,
 				G3dArmorRenderer.Flag.HIDE_SKIN_OVERLAY
 		);
+		G3dArmorRenderer.register(
+				Galaxies.id("armor/rebel_pilot"),
+				GalaxiesItems.REBEL_PILOT_HELMET,
+				G3dArmorRenderer.Flag.HIDE_SKIN_OVERLAY
+		);
+		G3dArmorRenderer.register(
+				Galaxies.id("armor/rebel_pilot"),
+				GalaxiesItems.REBEL_PILOT_KIT,
+				G3dArmorRenderer.Flag.HIDE_SKIN_OVERLAY
+		);
+
+		G3dArmorRenderer.register(
+				Galaxies.id("armor/awing_pilot"),
+				GalaxiesItems.AWING_PILOT_HELMET,
+				G3dArmorRenderer.Flag.HIDE_SKIN_OVERLAY
+		);
+		G3dArmorRenderer.register(
+				Galaxies.id("armor/awing_pilot"),
+				GalaxiesItems.AWING_PILOT_KIT,
+				G3dArmorRenderer.Flag.HIDE_SKIN_OVERLAY
+		);
+
+		G3dArmorRenderer.register(
+				Galaxies.id("armor/bwing_pilot"),
+				GalaxiesItems.BWING_PILOT_HELMET,
+				G3dArmorRenderer.Flag.HIDE_SKIN_OVERLAY
+		);
+		G3dArmorRenderer.register(
+				Galaxies.id("armor/bwing_pilot"),
+				GalaxiesItems.BWING_PILOT_KIT,
+				G3dArmorRenderer.Flag.HIDE_SKIN_OVERLAY
+		);
+		G3dArmorRenderer.register(
+				Galaxies.id("armor/uwing_pilot"),
+				GalaxiesItems.UWING_PILOT_HELMET,
+				G3dArmorRenderer.Flag.HIDE_SKIN_OVERLAY
+		);
+		G3dArmorRenderer.register(
+				Galaxies.id("armor/uwing_pilot"),
+				GalaxiesItems.UWING_PILOT_KIT,
+				G3dArmorRenderer.Flag.HIDE_SKIN_OVERLAY
+		);
+		G3dArmorRenderer.register(
+				Galaxies.id("armor/ywing_pilot"),
+				GalaxiesItems.YWING_PILOT_HELMET,
+				G3dArmorRenderer.Flag.HIDE_SKIN_OVERLAY
+		);
+		G3dArmorRenderer.register(
+				Galaxies.id("armor/ywing_pilot"),
+				GalaxiesItems.YWING_PILOT_KIT,
+				G3dArmorRenderer.Flag.HIDE_SKIN_OVERLAY
+		);
+		G3dArmorRenderer.register(
+				Galaxies.id("armor/xwing_pilot"),
+				GalaxiesItems.XWING_PILOT_HELMET,
+				G3dArmorRenderer.Flag.HIDE_SKIN_OVERLAY
+		);
+		G3dArmorRenderer.register(
+				Galaxies.id("armor/xwing_pilot"),
+				GalaxiesItems.XWING_PILOT_KIT,
+				G3dArmorRenderer.Flag.HIDE_SKIN_OVERLAY
+		);
+		G3dArmorRenderer.register(
+				Galaxies.id("armor/rebel_fleet_trooper"),
+				GalaxiesItems.REBEL_FLEET_TROOPER,
+				G3dArmorRenderer.Flag.HIDE_SKIN_OVERLAY
+		);
+		G3dArmorRenderer.register(
+				Galaxies.id("armor/rebel_fleet_trooper"),
+				GalaxiesItems.REBEL_FLEET_TROOPER_JACKET,
+				G3dArmorRenderer.Flag.HIDE_SKIN_OVERLAY
+		);
+		G3dArmorRenderer.register(
+				Galaxies.id("armor/rebel_honor_guard"),
+				GalaxiesItems.REBEL_HONOR_GUARD,
+				G3dArmorRenderer.Flag.HIDE_SKIN_OVERLAY
+		);
+
 
 		Galaxies.LOGGER.info("Loading PSWG modules and addons via pswg-client-addon");
 		FabricLoader.getInstance().invokeEntrypoints("pswg-client-addon", GalaxiesClientAddon.class, GalaxiesClientAddon::onGalaxiesClientReady);

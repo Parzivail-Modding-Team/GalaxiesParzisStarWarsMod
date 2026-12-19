@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -32,7 +33,8 @@ public class GasParticleEffect implements ParticleOptions
 
 	public static StreamCodec<? super RegistryFriendlyByteBuf, GasParticleEffect> createPacketCodec(ParticleType<GasParticleEffect> type)
 	{
-		return ByteBufCodecs.fromCodec(GAS_ENTITY_ID_CODEC).map(pair -> new GasParticleEffect(type, pair.getFirst(), pair.getSecond()), effect -> Pair.of(effect.gasId, effect.particleId));
+		return ByteBufCodecs.fromCodec(GAS_ENTITY_ID_CODEC, NbtAccounter::defaultQuota)
+				.map(pair -> new GasParticleEffect(type, pair.getFirst(), pair.getSecond()), effect -> Pair.of(effect.gasId, effect.particleId));
 	}
 
 	@Override

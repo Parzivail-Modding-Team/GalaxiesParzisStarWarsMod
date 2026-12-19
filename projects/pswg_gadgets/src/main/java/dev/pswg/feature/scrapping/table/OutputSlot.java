@@ -8,7 +8,7 @@ public class OutputSlot extends Slot
 {
 	public OutputSlot(Container inventory, int index, int x, int y)
 	{
-		super(inventory, index, x, y);
+		super(inventory, index, x, y, Section.RESULT);
 	}
 
 	@Override

@@ -1,8 +1,7 @@
 package dev.pswg.rendering;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.CommonColors;
 
@@ -37,14 +36,14 @@ public final class Drawables
 	 * to a pixel grid
 	 *
 	 * @param context  The context into which it will be drawn
-	 * @param pipeline The {@link RenderPipeline} into which the region will be drawn
+	 * @param pipeline The {@link GuiPipeline} into which the region will be drawn
 	 * @param x1       The first corner's x-coordinate
 	 * @param y1       The first corner's y-coordinate
 	 * @param x2       The second corner's x-coordinate
 	 * @param y2       The second corner's y-coordinate
 	 * @param color    The color to fill the region with
 	 */
-	public static void fill(GuiGraphicsExtractor context, RenderPipeline pipeline, float x1, float y1, float x2, float y2, int color)
+	public static void fill(GuiGraphicsExtractor context, GuiPipeline pipeline, float x1, float y1, float x2, float y2, int color)
 	{
 		context.fill(pipeline, (int)x1, (int)y1, (int)x2, (int)y2, color);
 	}
@@ -65,7 +64,7 @@ public final class Drawables
 		{
 			float top = y + size * (1 - value);
 			float bottom = top + size * value;
-			fill(context, RenderPipelines.GUI, x, top, x + size, bottom, color);
+			fill(context, GuiPipeline.DEFAULT, x, top, x + size, bottom, color);
 		}
 	}
 
@@ -83,7 +82,7 @@ public final class Drawables
 	{
 		float i = x + ITEM_BAR_LEFT;
 		float j = y + ITEM_BAR_TOP;
-		fill(context, RenderPipelines.GUI, i, j, i + width, j + ITEM_BAR_HEIGHT, CommonColors.BLACK);
-		fill(context, RenderPipelines.GUI, i, j, i + width * value, j + 1, ARGB.opaque(color));
+		fill(context, GuiPipeline.DEFAULT, i, j, i + width, j + ITEM_BAR_HEIGHT, CommonColors.BLACK);
+		fill(context, GuiPipeline.DEFAULT, i, j, i + width * value, j + 1, ARGB.opaque(color));
 	}
 }

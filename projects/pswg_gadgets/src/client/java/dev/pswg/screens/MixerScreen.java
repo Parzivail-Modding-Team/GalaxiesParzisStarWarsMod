@@ -4,9 +4,9 @@ import dev.pswg.Gadgets;
 import dev.pswg.feature.brewing.MixerScreenHandler;
 import dev.pswg.rendering.Drawables;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -22,6 +22,7 @@ import java.util.List;
 
 public class MixerScreen extends AbstractContainerScreen<MixerScreenHandler>
 {
+	private static final int MAP_RENDER_SIZE = 127;
 	private static final Identifier TEXTURE = Gadgets.id("textures/gui/container/mixer.png");
 	private static final Identifier MAP_TEXTURE = Gadgets.id("textures/gui/misc/brewing_map.png");
 	/**
@@ -39,18 +40,14 @@ public class MixerScreen extends AbstractContainerScreen<MixerScreenHandler>
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta)
-	{
-		super.extractBackground(context, mouseX, mouseY, delta);
-		var backgroundX = (this.width - this.imageWidth) / 2;
-		var backgroundY = (this.height - this.imageHeight) / 2;
-		context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, backgroundX, backgroundY, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
-	}
-
-	@Override
 	protected void containerTick()
 	{
-		if (_bellowButtonDown && isHoveringBellow((int)(minecraft.mouseHandler.xpos() / minecraft.getWindow().getGuiScale()), (int)(minecraft.mouseHandler.ypos() / minecraft.getWindow().getGuiScale())) && this.menu.clickMenuButton(this.minecraft.player, 0))
+		if (_bellowButtonDown
+				&& isHoveringBellow(
+						(int)minecraft.mouseHandler.getScaledXPos(minecraft.getWindow()),
+						(int)minecraft.mouseHandler.getScaledYPos(minecraft.getWindow())
+				)
+				&& this.menu.clickMenuButton(this.minecraft.player, 0))
 			this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, 0);
 		super.containerTick();
 	}
@@ -116,20 +113,35 @@ public class MixerScreen extends AbstractContainerScreen<MixerScreenHandler>
 
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta)
+	public void extractContents(GuiGraphicsExtractor context)
 	{
-		super.extractRenderState(context, mouseX, mouseY, delta);
-
 		var backgroundX = (this.width - this.imageWidth) / 2;
 		var backgroundY = (this.height - this.imageHeight) / 2;
+		int mouseX = context.mouseX();
+		int mouseY = context.mouseY();
+		context.blit(GuiPipeline.TEXTURED, TEXTURE, backgroundX, backgroundY, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+		super.extractContents(context);
 
 		///  MAP
-		context.blit(RenderPipelines.GUI_TEXTURED, MAP_TEXTURE, backgroundX + 7, backgroundY + 19, Math.clamp(menu.getMapX() - 64, 0, 512 - 128), Math.clamp(menu.getMapY() - 64, 0, 512 - 128), 128 - 1, 128 - 1, 512, 512);
+		context.enableScissor(backgroundX + 7, backgroundY + 19, backgroundX + 7 + MAP_RENDER_SIZE, backgroundY + 19 + MAP_RENDER_SIZE);
+		context.blit(
+				GuiPipeline.TEXTURED,
+				MAP_TEXTURE,
+				backgroundX + 7,
+				backgroundY + 19,
+				Math.clamp(menu.getMapX() - 64, 0, 512 - 128),
+				Math.clamp(menu.getMapY() - 64, 0, 512 - 128),
+				MAP_RENDER_SIZE,
+				MAP_RENDER_SIZE,
+				512,
+				512
+		);
 
-		///  MARKER
+		/// MARKER
 		float markerX = backgroundX + 68 + (Math.min(menu.getMapX(), 64) - 64) + (Math.max(menu.getMapX(), 512 - 64) - 448);
 		float markerY = backgroundY + 81 + (Math.min(menu.getMapY(), 64) - 64) + (Math.max(menu.getMapY(), 512 - 64) - 448);
-		context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, (int)markerX, (int)markerY, 177, 69, 5, 5, 256, 256);
+		context.blit(GuiPipeline.TEXTURED, TEXTURE, (int)markerX, (int)markerY, 177, 69, 5, 5, 256, 256);
+		context.disableScissor();
 
 		///  EFFECT BAR
 		for (int i = 0; i < menu.getEffectCount(); i++)
@@ -137,85 +149,94 @@ public class MixerScreen extends AbstractContainerScreen<MixerScreenHandler>
 			int color = ARGB.opaque(menu.getEffectColor(i));
 			color = ARGB.color(ARGB.red(color), ARGB.green(color), ARGB.blue(color));
 			if (i == 0)
-				context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, backgroundX + 96, backgroundY + 151, 176, 146, 11, 5, 256, 256, color);
-			context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, backgroundX + 97 + i * 11, backgroundY + 150, 177, 145, 11, 5, 256, 256, color);
+				context.blit(GuiPipeline.TEXTURED, TEXTURE, backgroundX + 96, backgroundY + 151, 176, 146, 11, 5, 256, 256, color);
+			context.blit(GuiPipeline.TEXTURED, TEXTURE, backgroundX + 97 + i * 11, backgroundY + 150, 177, 145, 11, 5, 256, 256, color);
 			if (i == 2)
-				context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, backgroundX + 130, backgroundY + 151, 188, 146, 11, 5, 256, 256, color);
+				context.blit(GuiPipeline.TEXTURED, TEXTURE, backgroundX + 130, backgroundY + 151, 188, 146, 11, 5, 256, 256, color);
 		}
 		/// COLOR BAR
 		for (int i = 0; i < menu.drinkColors.size(); i++)
 		{
 			if (i == 0)
-				context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, backgroundX + 8, backgroundY + 151, 176, 146, 11, 5, 256, 256, menu.getDyeColor(i));
-			context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, backgroundX + 9 + i * 11, backgroundY + 150, 177, 145, 11, 5, 256, 256, menu.getDyeColor(i));
+				context.blit(GuiPipeline.TEXTURED, TEXTURE, backgroundX + 8, backgroundY + 151, 176, 146, 11, 5, 256, 256, menu.getDyeColor(i));
+			context.blit(GuiPipeline.TEXTURED, TEXTURE, backgroundX + 9 + i * 11, backgroundY + 150, 177, 145, 11, 5, 256, 256, menu.getDyeColor(i));
 			if (i == 2)
-				context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, backgroundX + 42, backgroundY + 151, 188, 146, 11, 5, 256, 256, menu.getDyeColor(i));
+				context.blit(GuiPipeline.TEXTURED, TEXTURE, backgroundX + 42, backgroundY + 151, 188, 146, 11, 5, 256, 256, menu.getDyeColor(i));
 		}
 		/// FOOD BAR
 		for (int i = 0; i < menu.drinkFoods.size(); i++)
 		{
 			if (i == 0)
-				context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, backgroundX + 52, backgroundY + 151, 176, 146, 11, 5, 256, 256, menu.getFoodColor(i));
-			context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, backgroundX + 53 + i * 11, backgroundY + 150, 177, 145, 11, 5, 256, 256, menu.getFoodColor(i));
+				context.blit(GuiPipeline.TEXTURED, TEXTURE, backgroundX + 52, backgroundY + 151, 176, 146, 11, 5, 256, 256, menu.getFoodColor(i));
+			context.blit(GuiPipeline.TEXTURED, TEXTURE, backgroundX + 53 + i * 11, backgroundY + 150, 177, 145, 11, 5, 256, 256, menu.getFoodColor(i));
 			if (i == 2)
-				context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, backgroundX + 86, backgroundY + 151, 188, 146, 11, 5, 256, 256, menu.getFoodColor(i));
+				context.blit(GuiPipeline.TEXTURED, TEXTURE, backgroundX + 86, backgroundY + 151, 188, 146, 11, 5, 256, 256, menu.getFoodColor(i));
 		}
 		/// CONFIRM DRINK BUTTON
 		if (!menu.drinkEffects.isEmpty() || menu.isOnEffectCell() || !menu.drinkColors.isEmpty())
 		{
-			context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, backgroundX + 138, backgroundY + 53, 177, 83, 8, 8, 256, 256);
+			context.blit(GuiPipeline.TEXTURED, TEXTURE, backgroundX + 138, backgroundY + 53, 177, 83, 8, 8, 256, 256);
 			if (within(mouseX, mouseY, 138, 145, 53, 60))
-				context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, backgroundX + 138, backgroundY + 53, 177, 75, 8, 8, 256, 256);
+				context.blit(GuiPipeline.TEXTURED, TEXTURE, backgroundX + 138, backgroundY + 53, 177, 75, 8, 8, 256, 256);
 		}
 		/// ADD EFFECT BUTTON
 		if (menu.canAddEffect() && menu.drinkEffects.size() < 3)
 		{
-			context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, backgroundX + 150, backgroundY + 53, 177, 99, 8, 8, 256, 256);
+			context.blit(GuiPipeline.TEXTURED, TEXTURE, backgroundX + 150, backgroundY + 53, 177, 99, 8, 8, 256, 256);
 			if (within(mouseX, mouseY, 150, 157, 53, 60))
-				context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, backgroundX + 150, backgroundY + 53, 177, 91, 8, 8, 256, 256);
+				context.blit(GuiPipeline.TEXTURED, TEXTURE, backgroundX + 150, backgroundY + 53, 177, 91, 8, 8, 256, 256);
 		}
 		/// CANCEL DRINK BUTTON
 		if (!menu.wasReset())
 		{
-			context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, backgroundX + 162, backgroundY + 53, 177, 115, 8, 8, 256, 256);
+			context.blit(GuiPipeline.TEXTURED, TEXTURE, backgroundX + 162, backgroundY + 53, 177, 115, 8, 8, 256, 256);
 			if (within(mouseX, mouseY, 162, 169, 53, 60))
-				context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, backgroundX + 162, backgroundY + 53, 177, 107, 8, 8, 256, 256);
+				context.blit(GuiPipeline.TEXTURED, TEXTURE, backgroundX + 162, backgroundY + 53, 177, 107, 8, 8, 256, 256);
 		}
 
 		/// BELLOW BUTTON
 		if (menu.getLitTimeRemaining() != 0 && menu.isDrinkContainerPresent())
 		{
-			context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, backgroundX + 149, backgroundY + 92, 177, 47, 10, 10, 256, 256);
+			context.blit(GuiPipeline.TEXTURED, TEXTURE, backgroundX + 149, backgroundY + 92, 177, 47, 10, 10, 256, 256);
 			if (isHoveringBellow(mouseX, mouseY))
-				context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, backgroundX + 149, backgroundY + 92, 177, 27, 10, 10, 256, 256);
+				context.blit(GuiPipeline.TEXTURED, TEXTURE, backgroundX + 149, backgroundY + 92, 177, 27, 10, 10, 256, 256);
 		}
 		///  BELLOW FILL AMOUNT
-		context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, backgroundX + 149, backgroundY + 92, 177, 57, 10, menu.getBellowProgress() / 18, 256, 256);
+		context.blit(GuiPipeline.TEXTURED, TEXTURE, backgroundX + 149, backgroundY + 92, 177, 57, 10, menu.getBellowProgress() / 18, 256, 256);
 		if (isHoveringBellow(mouseX, mouseY))
-			context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, backgroundX + 149, backgroundY + 92, 177, 37, 10, menu.getBellowProgress() / 18, 256, 256);
+			context.blit(GuiPipeline.TEXTURED, TEXTURE, backgroundX + 149, backgroundY + 92, 177, 37, 10, menu.getBellowProgress() / 18, 256, 256);
 
 		///  LIT TIME INDICATOR
 		float litMod = 14 - (float)(menu.getLitTimeRemaining() * 14) / Math.max(menu.getLitTimeTotal(), 1);
-		context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, backgroundX + 146, (int)(backgroundY + 106 + litMod), 177, (int)(12 + litMod), 14, menu.getLitTimeRemaining() * 14 / Math.max(menu.getLitTimeTotal(), 1), 256, 256);
+		context.blit(GuiPipeline.TEXTURED, TEXTURE, backgroundX + 146, (int)(backgroundY + 106 + litMod), 177, (int)(12 + litMod), 14, menu.getLitTimeRemaining() * 14 / Math.max(menu.getLitTimeTotal(), 1), 256, 256);
 
 		///  PAST POSITIONS TRAIL
 		if (menu.getMapX() == 256 && menu.getMapY() == 256)
 			previousMousePosition.clear();
 
-		for (int i = 1; i < previousMousePosition.size(); i++)
+		context.enableScissor(backgroundX + 7, backgroundY + 19, backgroundX + 7 + MAP_RENDER_SIZE, backgroundY + 19 + MAP_RENDER_SIZE);
+		try
 		{
-			int x = previousMousePosition.get(i).x();
-			int y = previousMousePosition.get(i).y();
-
-			float x1 = markerX - menu.getMapX() + x + 4;
-			float y1 = markerY - menu.getMapY() + y + 4;
-			float x2 = markerX - menu.getMapX() + x + 3;
-			float y2 = markerY - menu.getMapY() + y + 3;
-
-			if (Math.abs(menu.getMapX() - x) < 63 + (64 - Math.min(menu.getMapX(), 64)) && Math.abs(menu.getMapY() - y) < 63 + (64 - Math.min(menu.getMapY(), 64)))
+			for (int i = 1; i < previousMousePosition.size(); i++)
 			{
-				Drawables.fill(context, RenderPipelines.GUI, Math.max(x1, x2), Math.max(y1, y2), Math.min(x1, x2), Math.min(y1, y2), CommonColors.WHITE);
+				int x = previousMousePosition.get(i).x();
+				int y = previousMousePosition.get(i).y();
+
+				float x1 = markerX - menu.getMapX() + x + 4;
+				float y1 = markerY - menu.getMapY() + y + 4;
+				float x2 = markerX - menu.getMapX() + x + 3;
+				float y2 = markerY - menu.getMapY() + y + 3;
+
+				if (Math.abs(menu.getMapX() - x) < 63 + (64 - Math.min(menu.getMapX(), 64))
+						&& Math.abs(menu.getMapY() - y) < 63 + (64 - Math.min(menu.getMapY(), 64)))
+				{
+					Drawables.fill(context, GuiPipeline.DEFAULT, Math.max(x1, x2), Math.max(y1, y2), Math.min(x1, x2), Math.min(y1, y2), CommonColors.WHITE);
+				}
 			}
+		}
+		finally
+		{
+			context.disableScissor();
 		}
 		var pair = new Vector2i((int)menu.getMapX(), (int)menu.getMapY());
 		if (previousMousePosition.isEmpty() || (Math.abs(previousMousePosition.getLast().x() - pair.x()) + Math.abs(previousMousePosition.getLast().y() - pair.y()) > 3))

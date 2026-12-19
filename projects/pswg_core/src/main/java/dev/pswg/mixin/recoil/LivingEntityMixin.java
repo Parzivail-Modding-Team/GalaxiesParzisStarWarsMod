@@ -109,7 +109,7 @@ public abstract class LivingEntityMixin implements IRecoilEntity
 	 */
 	private static void setView(LivingEntity entity, float pitch, float yaw)
 	{
-		entity.setXRot(Mth.clamp(pitch, -90, 90));
+		entity.setXRot(Math.clamp(pitch, -90.0F, 90.0F));
 		entity.setYRot(yaw);
 		entity.setYHeadRot(yaw);
 	}

@@ -55,7 +55,7 @@ public class DimensionTeleporter
 		{
 			var f = Mth.wrapDegrees(yaw);
 			var g = Mth.wrapDegrees(pitch);
-			g = Mth.clamp(g, -90.0F, 90.0F);
+			g = Math.clamp(g, -90.0F, 90.0F);
 			if (world == entity.level())
 			{
 				entity.snapTo(x, y, z, f, g);
