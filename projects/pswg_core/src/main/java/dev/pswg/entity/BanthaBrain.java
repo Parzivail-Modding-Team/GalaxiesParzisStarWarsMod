@@ -111,7 +111,7 @@ public class BanthaBrain
 		protected void start(ServerLevel level, BanthaEntity entity, long timestamp) {
 			entity.playSound(SoundEvents.CAMEL_SIT, 3.0F, -0.5F);
 			entity.level().broadcastEntityEvent(entity, (byte)4);
-			entity.getBrain().isMemoryValue(GalaxiesMemoryModuleTypes.CALL_COOLDOWN, cooldown.sample(entity.getRandom()));
+			entity.getBrain().setMemory(GalaxiesMemoryModuleTypes.CALL_COOLDOWN, cooldown.sample(entity.getRandom()));
 		}
 
 	}
