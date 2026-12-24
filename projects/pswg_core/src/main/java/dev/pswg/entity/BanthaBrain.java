@@ -4,11 +4,13 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
+import dev.pswg.Galaxies;
 import dev.pswg.container.GalaxiesEntities;import dev.pswg.container.GalaxiesItems;
 import dev.pswg.mixin.accesors.AnimalMakeLoveAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Unit;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.EntityType;
@@ -19,31 +21,35 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.allay.Allay;
+import net.minecraft.world.entity.animal.sniffer.Sniffer;
 import net.minecraft.world.entity.schedule.Activity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;import java.util.HashSet;
+import java.util.List;
+import java.util.function.Predicate;
 
 public class BanthaBrain
 {
 	protected static Brain<?> create(Brain<BanthaEntity> brain)
 	{
 		initCoreActivity();
-		addIdleActivities(brain);
+		initIdleActivities();
 		brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
 		brain.setDefaultActivity(Activity.IDLE);
 		brain.clearMemories();
 		return brain;
 	}
 
-	private static ActivityData<Allay> initCoreActivity() {
+	private static ActivityData<BanthaEntity> initCoreActivity() {
 		return ActivityData.create(
 				Activity.CORE,
 				0,
 				ImmutableList.of(
 						new Swim<>(0.8F),
-						new AnimalPanic(2.5F),
+						new AnimalPanic<>(2.5F),
 						new LookAtTargetSink(45, 90),
 						new MoveToTargetSink(), // this might be the WanderAroundTask from old mappings	, will have to check
 						//new WanderAroundTask(),
@@ -55,9 +61,9 @@ public class BanthaBrain
 		);
 	}
 
-	public static void addIdleActivities(Brain<BanthaEntity> brain)
+	public static ActivityData<BanthaEntity> initIdleActivities()
 	{
-		brain.addActivity(
+		return ActivityData.create(
 				Activity.IDLE,
 				ImmutableList.of(
 						Pair.of(0, new BanthaBreed(GalaxiesEntities.BANTHA, 1.0F, 4)),
@@ -79,11 +85,14 @@ public class BanthaBrain
 	{
 		bantha.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.IDLE));
 	}
+	public static List<ActivityData<BanthaEntity>> getActivities() {
+		return List.of(initCoreActivity(), initIdleActivities());
+	}
 
-	// TODO: figure how this is meant to be ported, probably involves registries
-	/*public static Ingredient getTemptItems() {
-		return Ingredient.of(GalaxiesItems.Tags.BANTHA_TEMPT_ITEMS);
-	}*/
+
+	public static Predicate<ItemStack> getTemptItems() {
+		return i -> i.is(GalaxiesItems.Tags.BANTHA_TEMPT_ITEMS);
+	}
 
 	public static class Bray extends Behavior<BanthaEntity> {
 		private final UniformInt cooldown = UniformInt.of(2400, 6000);
@@ -141,13 +150,13 @@ public class BanthaBrain
 			entity.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
 			if (!entity.getBrain().hasMemoryValue(GalaxiesMemoryModuleTypes.FORAGE_TIME))
 			{
-				Vec3 add = entity.position().add(entity.getRotationVector().multiply(1.4));
+				Vec3 add = entity.position().add(entity.getLookAngle().scale(1.4));
 				BlockPos pos = BlockPos.containing(add.x, add.y, add.z).below();
 				Vec3 center = Vec3.atCenterOf(pos);
 				BlockPos centerPos = BlockPos.containing(center.x, center.y, center.z);
 				if (isGrassBlock(level, entity))
 				{
-					level.setBlockAndUpdate(centerPos, Blocks.DIRT.defaultBlockState(), 2);
+					level.setBlockAndUpdate(centerPos, Blocks.DIRT.defaultBlockState());
 					level.levelEvent(2001, centerPos, Block.getId(Blocks.GRASS_BLOCK.defaultBlockState()));
 				}
 			}
@@ -159,7 +168,7 @@ public class BanthaBrain
 		}
 
 		private boolean isGrassBlock(ServerLevel world, BanthaEntity entity) {
-			Vec3 add = entity.position().add(entity.getRotationVector().multiply(1.4));
+			Vec3 add = entity.position().add(entity.getLookAngle().scale(1.4));
 			BlockPos pos = BlockPos.containing(add.x, add.y, add.z).below();
 			Vec3 center = Vec3.atCenterOf(pos);
 			BlockPos centerPos = BlockPos.containing(center.x, center.y, center.z);

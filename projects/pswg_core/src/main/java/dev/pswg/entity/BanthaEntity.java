@@ -1,7 +1,6 @@
 package dev.pswg.entity;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.serialization.Dynamic;
 import dev.pswg.container.GalaxiesEntities;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -10,9 +9,9 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.world.Difficulty;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.*;
@@ -30,6 +29,8 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.ValueInput;import net.minecraft.world.level.storage.ValueOutput;import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2f;
+import org.jspecify.annotations.NonNull;
+import org.w3c.dom.Attr;
 
 public class BanthaEntity extends Animal implements PlayerRideable
 {
@@ -38,7 +39,7 @@ public class BanthaEntity extends Animal implements PlayerRideable
 			SensorType.NEAREST_PLAYERS,
 			SensorType.HURT_BY,
 			SensorType.NEAREST_ADULT,
-			SwgSensorTypes.BANTHA_TEMPTATIONS
+			GalaxiesSensorTypes.BANTHA_TEMPTATIONS
 	);
 	protected static final ImmutableList<MemoryModuleType<?>> MEMORY_MODULES = ImmutableList.of(
 			MemoryModuleType.PATH,
@@ -67,21 +68,15 @@ public class BanthaEntity extends Animal implements PlayerRideable
 		super(type, world);
 	}
 
-	@Override
 	protected Brain.Provider<BanthaEntity> createBrainProfile()
 	{
-		return Brain.provider(MEMORY_MODULES, SENSORS);
+		return Brain.provider(MEMORY_MODULES, SENSORS, body -> BanthaBrain.getActivities());
 	}
 
 	@Override
-	protected Brain<? extends LivingEntity> makeBrain(Brain.Packed packedBrain) {
-		return Brain.provider();
-	}
+	protected @NonNull Brain<? extends LivingEntity> makeBrain(Brain.Packed packedBrain) {
 
-	@Override
-	protected Brain<?> deserializeBrain(Dynamic<?> dynamic)
-	{
-		return BanthaBrain.create(this.createBrainProfile().deserialize(dynamic));
+		return BanthaBrain.create(this.createBrainProfile().makeBrain(this, packedBrain));
 	}
 
 	@Override
@@ -91,7 +86,8 @@ public class BanthaEntity extends Animal implements PlayerRideable
 	}
 
 	@Override
-    public void aiStep() {
+	protected void customServerAiStep(ServerLevel level)
+	{
 		ProfilerFiller profiler = Profiler.get();
 		profiler.push("banthaBrain");
 		this.getBrain().tick((ServerLevel) this.level(), this);
@@ -107,17 +103,16 @@ public class BanthaEntity extends Animal implements PlayerRideable
 		return Mob
 				.createMobAttributes()
 				.add(Attributes.MAX_HEALTH, 40.0D)
-				.add(Attributes.MOVEMENT_SPEED, 0.1F);
+				.add(Attributes.MOVEMENT_SPEED, 0.1F)
+				.add(Attributes.TEMPT_RANGE, 8);
 	}
 
-
-
 	@Override
-	public EntityData initialize(ServerLevelAccessor world, Difficulty difficulty, EntitySpawnReason spawnReason, @Nullable EntityData entityData, @Nullable NbtCompound entityNbt)
+	public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData groupData)
 	{
 		this.getBrain().setMemory(GalaxiesMemoryModuleTypes.FORAGE_COOLDOWN, 10);
 		this.getBrain().setMemory(GalaxiesMemoryModuleTypes.CALL_COOLDOWN, 1200);
-		return super.initialize(world, difficulty, spawnReason, entityData, entityNbt);
+		return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
 	}
 
 	@Override
@@ -250,10 +245,10 @@ public class BanthaEntity extends Animal implements PlayerRideable
 	}
 
 	@Override
-	protected void initDataTracker()
+	protected void defineSynchedData(SynchedEntityData.Builder entityData)
 	{
-		super.initDataTracker();
-		this.dataTracker.startTracking(PLAYER_BRED, false);
+		super.defineSynchedData(entityData);
+		entityData.define(PLAYER_BRED, false);
 	}
 
 	@Override
@@ -298,10 +293,10 @@ public class BanthaEntity extends Animal implements PlayerRideable
 		return this.isAlive() && !this.isBaby();
 	}
 
-	@Override
+	/*@Override
 	public void saddle(@Nullable SoundSource sound)
 	{
-	}
+	}*/
 
 
 	@Override
@@ -365,5 +360,77 @@ public class BanthaEntity extends Animal implements PlayerRideable
 	public Vec3 getLeashOffset(float partialTicks)
 	{
 		return new Vec3(0.0, 0.675F * this.getEyeHeight(), this.getBbWidth() * 0.4F);
+	}
+
+	@Override
+	public boolean pswg$isLeftUsingItem()
+	{
+		return false;
+	}
+
+	@Override
+	public void pswg$stopLeftUsingItem()
+	{
+
+	}
+
+	@Override
+	public ItemStack pswg$getLeftActiveItemStack()
+	{
+		return null;
+	}
+
+	@Override
+	public int pswg$getItemLeftUseTimeLeft()
+	{
+		return 0;
+	}
+
+	@Override
+	public void pswg$tickLeftActiveItemStack()
+	{
+
+	}
+
+	@Override
+	public void pswg$clearLeftActiveItem()
+	{
+
+	}
+
+	@Override
+	public void pswg$setLeftUsingItem(boolean isLeftUsing)
+	{
+
+	}
+
+	@Override
+	public void pswg$setLeftActiveItemStack(ItemStack stack)
+	{
+
+	}
+
+	@Override
+	public void pswg$setItemLeftUseTimeLeft(int timeLeft)
+	{
+
+	}
+
+	@Override
+	public void pswg$tickItemStackLeftUsage(ItemStack stack)
+	{
+
+	}
+
+	@Override
+	public void pswg$consumeLeftItem()
+	{
+
+	}
+
+	@Override
+	public void pswg$setCurrentHandLeft(InteractionHand hand)
+	{
+
 	}
 }
