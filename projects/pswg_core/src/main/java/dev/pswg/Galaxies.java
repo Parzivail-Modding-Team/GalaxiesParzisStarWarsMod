@@ -155,6 +155,8 @@ public final class Galaxies implements ModInitializer
 
 		GalaxiesDimensions.register();
 
+		GalaxiesEntities.register();
+
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
 			dispatcher.register(Commands.literal("cdim")
 			                                  .requires(source -> Commands.hasPermission(Commands.LEVEL_GAMEMASTERS).test(source) && source.getEntity() != null)

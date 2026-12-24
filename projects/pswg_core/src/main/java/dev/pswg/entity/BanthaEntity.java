@@ -2,9 +2,8 @@ package dev.pswg.entity;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Dynamic;
-import net.minecraft.core.particles.ParticleType;
+import dev.pswg.container.GalaxiesEntities;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -31,8 +30,6 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.ValueInput;import net.minecraft.world.level.storage.ValueOutput;import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2f;
-
-import java.util.List;
 
 public class BanthaEntity extends Animal implements PlayerRideable
 {
@@ -125,7 +122,7 @@ public class BanthaEntity extends Animal implements PlayerRideable
 
 	@Override
     public @Nullable AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
-		BanthaEntity banthaEntity = SwgEntities.Mammal.Bantha.create(level);
+		BanthaEntity banthaEntity = GalaxiesEntities.BANTHA.create(level, EntitySpawnReason.BREEDING);
 		banthaEntity.setPlayerBred(true);
 		return banthaEntity;
     }
@@ -297,8 +294,7 @@ public class BanthaEntity extends Animal implements PlayerRideable
 	}
 
 	@Override
-	public boolean canBeSaddled()
-	{
+	protected boolean couldAcceptPassenger() {
 		return this.isAlive() && !this.isBaby();
 	}
 
@@ -306,6 +302,7 @@ public class BanthaEntity extends Animal implements PlayerRideable
 	public void saddle(@Nullable SoundSource sound)
 	{
 	}
+
 
 	@Override
 	public boolean isFood(ItemStack stack)

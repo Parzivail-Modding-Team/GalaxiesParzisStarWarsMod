@@ -36,6 +36,7 @@ public class GalaxiesItems
 	public static class Tags
 	{
 		public static final TagKey<Item> DRINK_CONTAINER_TAG = TagKey.create(Registries.ITEM, Galaxies.id("drink_container"));
+		public static final TagKey<Item> BANTHA_TEMPT_ITEMS = TagKey.create(Registries.ITEM, Galaxies.id("bantha_tempt"));
 		public static final TagKey<Item> BESKAR_TOOL_MATERIALS_TAG = TagKey.create(Registries.ITEM, Galaxies.id("beskar_tool_materials"));
 		public static final TagKey<Item> DURASTEEL_TOOL_MATERIALS_TAG = TagKey.create(Registries.ITEM, Galaxies.id("durasteel_tool_materials"));
 		public static final TagKey<Item> TITANIUM_TOOL_MATERIALS_TAG = TagKey.create(Registries.ITEM, Galaxies.id("titanium_tool_materials"));

@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
-import dev.pswg.container.GalaxiesItems;
+import dev.pswg.container.GalaxiesEntities;import dev.pswg.container.GalaxiesItems;
 import dev.pswg.mixin.accesors.AnimalMakeLoveAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -23,7 +23,7 @@ import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.Vec3;import java.util.HashSet;
 
 public class BanthaBrain
 {
@@ -45,7 +45,7 @@ public class BanthaBrain
 						new Swim<>(0.8F),
 						new AnimalPanic(2.5F),
 						new LookAtTargetSink(45, 90),
-						new MoveToTargetSink(), // this might be the WanderAroundTask from old mappings, will have to check
+						new MoveToTargetSink(), // this might be the WanderAroundTask from old mappings	, will have to check
 						//new WanderAroundTask(),
 						new CountDownCooldownTicks(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS),
 						new CountDownCooldownTicks(GalaxiesMemoryModuleTypes.CALL_COOLDOWN),
@@ -60,7 +60,7 @@ public class BanthaBrain
 		brain.addActivity(
 				Activity.IDLE,
 				ImmutableList.of(
-						Pair.of(0, new BanthaBreed(SwgEntities.Mammal.Bantha, 1.0F, 4)),
+						Pair.of(0, new BanthaBreed(GalaxiesEntities.BANTHA, 1.0F, 4)),
 						Pair.of(1, new FollowTemptation(entity -> 1.25F)),
 						Pair.of(2, new Bray()),
 						Pair.of(3, new Forage()),
@@ -69,7 +69,9 @@ public class BanthaBrain
 								Pair.of(SetWalkTargetFromLookTarget.create(1.0F, 3), 2),
 								Pair.of(new DoNothing(30, 60), 1)
 						)))
-				)
+				),
+				new HashSet<>(),
+				new HashSet<>()
 		);
 	}
 
@@ -78,9 +80,10 @@ public class BanthaBrain
 		bantha.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.IDLE));
 	}
 
-	public static Ingredient getTemptItems() {
+	// TODO: figure how this is meant to be ported, probably involves registries
+	/*public static Ingredient getTemptItems() {
 		return Ingredient.of(GalaxiesItems.Tags.BANTHA_TEMPT_ITEMS);
-	}
+	}*/
 
 	public static class Bray extends Behavior<BanthaEntity> {
 		private final UniformInt cooldown = UniformInt.of(2400, 6000);
